@@ -1,5 +1,5 @@
 /**
- * Unified Input Manager - Desktop Keyboard, Touch Screen & Gamepad Support
+ * Unified Input Manager - Bulletproof Multi-Touch, Keyboard & Gamepad Support
  */
 
 export class InputManager {
@@ -20,8 +20,24 @@ export class InputManager {
     this.boostJustPressed = false;
     this.paintJustPressed = false;
 
+    // Track active touches mapped by touch identifier
+    this.activeTouches = new Map();
+
+    this.detectTouchDevice();
     this.setupKeyboard();
     this.setupTouchControls();
+  }
+
+  detectTouchDevice() {
+    const isTouch = ('ontouchstart' in window) || 
+                    (navigator.maxTouchPoints > 0) || 
+                    (navigator.msMaxTouchPoints > 0) ||
+                    (window.matchMedia && window.matchMedia('(pointer: coarse)').matches) ||
+                    (window.innerWidth <= 1100);
+
+    if (isTouch) {
+      document.body.classList.add('has-touch');
+    }
   }
 
   setupKeyboard() {
@@ -52,40 +68,128 @@ export class InputManager {
   }
 
   setupTouchControls() {
-    const bindTouchBtn = (elementId, stateKey, isInstantAction = null) => {
-      const btn = document.getElementById(elementId);
-      if (!btn) return;
+    const touchContainer = document.getElementById('touch-controls');
+    if (!touchContainer) return;
 
-      const activate = (e) => {
-        e.preventDefault();
-        e.stopPropagation();
-        this.touchState[stateKey] = true;
-        btn.classList.add('active');
-        if (isInstantAction === 'horn') this.hornJustPressed = true;
-        if (isInstantAction === 'boost') this.boostJustPressed = true;
-        if (isInstantAction === 'paint') this.paintJustPressed = true;
-      };
-
-      const deactivate = (e) => {
-        e.preventDefault();
-        e.stopPropagation();
-        this.touchState[stateKey] = false;
-        btn.classList.remove('active');
-      };
-
-      btn.addEventListener('pointerdown', activate, { passive: false });
-      btn.addEventListener('pointerup', deactivate, { passive: false });
-      btn.addEventListener('pointercancel', deactivate, { passive: false });
-      btn.addEventListener('pointerleave', deactivate, { passive: false });
+    // Button mapping table
+    const btnMap = {
+      'btn-touch-gas': 'gas',
+      'btn-touch-brake': 'brake',
+      'btn-touch-left': 'left',
+      'btn-touch-right': 'right',
+      'btn-touch-horn': 'horn',
+      'btn-touch-boost': 'boost',
+      'btn-touch-paint': 'paint',
     };
 
-    bindTouchBtn('btn-touch-gas', 'gas');
-    bindTouchBtn('btn-touch-brake', 'brake');
-    bindTouchBtn('btn-touch-left', 'left');
-    bindTouchBtn('btn-touch-right', 'right');
-    bindTouchBtn('btn-touch-horn', 'horn', 'horn');
-    bindTouchBtn('btn-touch-boost', 'boost', 'boost');
-    bindTouchBtn('btn-touch-paint', 'paint', 'paint');
+    const buttons = {};
+    for (const [id, stateKey] of Object.entries(btnMap)) {
+      const el = document.getElementById(id);
+      if (el) {
+        buttons[id] = { el, stateKey };
+      }
+    }
+
+    // Recompute all touch states based on currently active touch points
+    const updateTouches = (e) => {
+      // Clear previous touch states
+      const newTouchState = {
+        gas: false,
+        brake: false,
+        left: false,
+        right: false,
+        horn: false,
+        boost: false,
+        paint: false,
+      };
+
+      // Reset button visual active classes
+      for (const { el } of Object.values(buttons)) {
+        el.classList.remove('active');
+      }
+
+      // Check all active touch points across the screen
+      const touches = e.touches ? Array.from(e.touches) : [];
+
+      for (const touch of touches) {
+        const target = document.elementFromPoint(touch.clientX, touch.clientY);
+        if (!target) continue;
+
+        const btnElement = target.closest('.touch-btn');
+        if (btnElement && btnElement.id && buttons[btnElement.id]) {
+          const { stateKey, el } = buttons[btnElement.id];
+          newTouchState[stateKey] = true;
+          el.classList.add('active');
+        }
+      }
+
+      // Check single-frame instant action triggers
+      if (newTouchState.horn && !this.touchState.horn) {
+        this.hornJustPressed = true;
+      }
+      if (newTouchState.boost && !this.touchState.boost) {
+        this.boostJustPressed = true;
+      }
+      if (newTouchState.paint && !this.touchState.paint) {
+        this.paintJustPressed = true;
+      }
+
+      this.touchState = newTouchState;
+    };
+
+    // Listen on container with passive: false to prevent scrolling/zooming
+    const onTouchStart = (e) => {
+      e.preventDefault();
+      document.body.classList.add('has-touch');
+      updateTouches(e);
+    };
+
+    const onTouchMove = (e) => {
+      e.preventDefault();
+      updateTouches(e);
+    };
+
+    const onTouchEnd = (e) => {
+      e.preventDefault();
+      updateTouches(e);
+    };
+
+    touchContainer.addEventListener('touchstart', onTouchStart, { passive: false });
+    touchContainer.addEventListener('touchmove', onTouchMove, { passive: false });
+    touchContainer.addEventListener('touchend', onTouchEnd, { passive: false });
+    touchContainer.addEventListener('touchcancel', onTouchEnd, { passive: false });
+
+    // Also attach pointer event fallbacks for each button for pointer-enabled devices/emulators
+    for (const [id, { el, stateKey }] of Object.entries(buttons)) {
+      el.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        document.body.classList.add('has-touch');
+        this.touchState[stateKey] = true;
+        el.classList.add('active');
+
+        if (stateKey === 'horn') this.hornJustPressed = true;
+        if (stateKey === 'boost') this.boostJustPressed = true;
+        if (stateKey === 'paint') this.paintJustPressed = true;
+
+        if (el.setPointerCapture) {
+          try { el.setPointerCapture(e.pointerId); } catch (_) {}
+        }
+      }, { passive: false });
+
+      el.addEventListener('pointerup', (e) => {
+        e.preventDefault();
+        this.touchState[stateKey] = false;
+        el.classList.remove('active');
+        if (el.releasePointerCapture) {
+          try { el.releasePointerCapture(e.pointerId); } catch (_) {}
+        }
+      }, { passive: false });
+
+      el.addEventListener('pointercancel', (e) => {
+        this.touchState[stateKey] = false;
+        el.classList.remove('active');
+      }, { passive: false });
+    }
   }
 
   pollGamepad() {
@@ -115,11 +219,13 @@ export class InputManager {
     let throttle = 0;
     let steer = 0;
 
+    // Keyboard
     if (this.keys['KeyW'] || this.keys['ArrowUp']) throttle += 1;
     if (this.keys['KeyS'] || this.keys['ArrowDown']) throttle -= 1;
     if (this.keys['KeyA'] || this.keys['ArrowLeft']) steer -= 1;
     if (this.keys['KeyD'] || this.keys['ArrowRight']) steer += 1;
 
+    // Touch
     if (this.touchState.gas) throttle += 1;
     if (this.touchState.brake) throttle -= 1;
     if (this.touchState.left) steer -= 1;
@@ -128,6 +234,7 @@ export class InputManager {
     let horn = this.keys['Space'] || this.touchState.horn;
     let boost = this.keys['ShiftLeft'] || this.keys['ShiftRight'] || this.keys['KeyB'] || this.touchState.boost;
 
+    // Gamepad
     const gp = this.pollGamepad();
     if (gp) {
       if (Math.abs(gp.throttle) > 0.1) throttle = gp.throttle;

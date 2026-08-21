@@ -54,9 +54,11 @@ class Game {
     const initAudio = () => {
       sounds.init();
       window.removeEventListener('pointerdown', initAudio);
+      window.removeEventListener('touchstart', initAudio);
       window.removeEventListener('keydown', initAudio);
     };
     window.addEventListener('pointerdown', initAudio);
+    window.addEventListener('touchstart', initAudio, { passive: true });
     window.addEventListener('keydown', initAudio);
   }
 
