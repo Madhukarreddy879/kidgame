@@ -1,22 +1,22 @@
 /**
- * Rich Particle System: Tire Skid Tracks, Exhaust Smoke, Rainbow Turbo, Confetti, Star Sparkles
+ * Rich Particle System: Tire Skid & Rainbow Paint Tracks, Exhaust Smoke, Confetti, Soap Bubbles, Fireworks
  */
 
 export class ParticleSystem {
   constructor() {
     this.particles = [];
     this.tireTracks = [];
-    this.maxTireTracks = 800;
+    this.maxTireTracks = 1200;
   }
 
-  addTireTrack(x1, y1, x2, y2, opacity = 0.35, color = '#2b2d42', width = 6) {
+  addTireTrack(x1, y1, x2, y2, opacity = 0.35, color = '#2b2d42', width = 9) {
     this.tireTracks.push({
       x1, y1, x2, y2,
       opacity,
       color,
       width,
       life: 1.0,
-      decay: 0.0008, // Stay visible for a nice long time for cool tire art!
+      decay: 0.0004, // Very long decay so kid drawings stay on ground nicely!
     });
 
     if (this.tireTracks.length > this.maxTireTracks) {
@@ -24,16 +24,31 @@ export class ParticleSystem {
     }
   }
 
-  addSmoke(x, y, vx = 0, vy = 0, color = 'rgba(230, 230, 230, 0.7)', size = 8) {
+  addRainbowPaintTrack(x1, y1, x2, y2, color = '#ff007f', width = 14) {
+    this.tireTracks.push({
+      x1, y1, x2, y2,
+      opacity: 0.85,
+      color,
+      width,
+      life: 1.0,
+      decay: 0.0001, // Paint tracks stay on screen for a super long time!
+    });
+
+    if (this.tireTracks.length > this.maxTireTracks) {
+      this.tireTracks.shift();
+    }
+  }
+
+  addSmoke(x, y, vx = 0, vy = 0, color = 'rgba(230, 230, 230, 0.7)', size = 12) {
     this.particles.push({
       type: 'smoke',
       x, y,
-      vx: vx + (Math.random() - 0.5) * 20,
-      vy: vy + (Math.random() - 0.5) * 20,
+      vx: vx + (Math.random() - 0.5) * 30,
+      vy: vy + (Math.random() - 0.5) * 30,
       size,
-      maxSize: size * (2.0 + Math.random()),
+      maxSize: size * (2.2 + Math.random()),
       color,
-      alpha: 0.7,
+      alpha: 0.75,
       decay: 0.02 + Math.random() * 0.02,
       rotation: Math.random() * Math.PI * 2,
       rotSpeed: (Math.random() - 0.5) * 2,
@@ -46,94 +61,131 @@ export class ParticleSystem {
 
     this.particles.push({
       type: 'sparkle',
-      x: x + (Math.random() - 0.5) * 12,
-      y: y + (Math.random() - 0.5) * 12,
-      vx: (Math.random() - 0.5) * 60,
-      vy: (Math.random() - 0.5) * 60,
-      size: 6 + Math.random() * 6,
+      x: x + (Math.random() - 0.5) * 20,
+      y: y + (Math.random() - 0.5) * 20,
+      vx: (Math.random() - 0.5) * 80,
+      vy: (Math.random() - 0.5) * 80,
+      size: 9 + Math.random() * 9,
       color,
       alpha: 1.0,
-      decay: 0.04,
+      decay: 0.035,
       rotation: Math.random() * Math.PI * 2,
     });
   }
 
-  addStarSparkleBurst(x, y, count = 12) {
+  addStarSparkleBurst(x, y, count = 16) {
     for (let i = 0; i < count; i++) {
       const angle = Math.random() * Math.PI * 2;
-      const speed = 60 + Math.random() * 140;
+      const speed = 70 + Math.random() * 160;
       this.particles.push({
         type: 'star',
         x, y,
         vx: Math.cos(angle) * speed,
         vy: Math.sin(angle) * speed,
-        size: 8 + Math.random() * 8,
+        size: 11 + Math.random() * 10,
         color: '#ffbe0b',
         alpha: 1.0,
-        decay: 0.025,
+        decay: 0.022,
         rotation: Math.random() * Math.PI * 2,
       });
     }
   }
 
-  addBalloonPop(x, y, color = '#ff0054', count = 14) {
+  addSoapBubbles(x, y, count = 18) {
     for (let i = 0; i < count; i++) {
       const angle = Math.random() * Math.PI * 2;
-      const speed = 80 + Math.random() * 160;
+      const speed = 30 + Math.random() * 90;
+      this.particles.push({
+        type: 'bubble',
+        x: x + (Math.random() - 0.5) * 30,
+        y: y + (Math.random() - 0.5) * 30,
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed - 40,
+        size: 8 + Math.random() * 14,
+        color: '#bae6fd',
+        alpha: 0.85,
+        decay: 0.018,
+      });
+    }
+  }
+
+  addBalloonPop(x, y, color = '#ff0054', count = 18) {
+    for (let i = 0; i < count; i++) {
+      const angle = Math.random() * Math.PI * 2;
+      const speed = 90 + Math.random() * 180;
       this.particles.push({
         type: 'shard',
         x, y,
         vx: Math.cos(angle) * speed,
         vy: Math.sin(angle) * speed,
-        size: 5 + Math.random() * 6,
+        size: 7 + Math.random() * 8,
         color,
         alpha: 1.0,
-        decay: 0.03,
+        decay: 0.028,
         rotation: Math.random() * Math.PI * 2,
       });
     }
   }
 
-  addConfetti(x, y, count = 40) {
+  addConfetti(x, y, count = 50) {
     const colors = ['#ff007f', '#ffbe0b', '#06d6a0', '#00b4d8', '#8338ec', '#fb5607', '#ffffff'];
     for (let i = 0; i < count; i++) {
-      const angle = -Math.PI / 2 + (Math.random() - 0.5) * 2.2;
-      const speed = 120 + Math.random() * 260;
+      const angle = -Math.PI / 2 + (Math.random() - 0.5) * 2.4;
+      const speed = 140 + Math.random() * 320;
       this.particles.push({
         type: 'confetti',
         x, y,
         vx: Math.cos(angle) * speed,
         vy: Math.sin(angle) * speed,
-        gravity: 120,
-        size: 8 + Math.random() * 6,
+        gravity: 140,
+        size: 11 + Math.random() * 8,
         color: colors[Math.floor(Math.random() * colors.length)],
         alpha: 1.0,
-        decay: 0.015,
+        decay: 0.012,
         rotation: Math.random() * Math.PI * 2,
         rotSpeed: (Math.random() - 0.5) * 8,
       });
     }
   }
 
-  addSplash(x, y, color = '#38bdf8', count = 10) {
+  addFireworks(x, y, count = 70) {
+    const colors = ['#ff0054', '#ffbe0b', '#00f5d4', '#7b2cbf', '#fee440', '#00bbf9'];
     for (let i = 0; i < count; i++) {
       const angle = Math.random() * Math.PI * 2;
-      const speed = 40 + Math.random() * 90;
+      const speed = 100 + Math.random() * 350;
+      this.particles.push({
+        type: 'firework',
+        x, y,
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed,
+        gravity: 80,
+        size: 6 + Math.random() * 6,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        alpha: 1.0,
+        decay: 0.016,
+      });
+    }
+  }
+
+  addSplash(x, y, color = '#38bdf8', count = 14) {
+    for (let i = 0; i < count; i++) {
+      const angle = Math.random() * Math.PI * 2;
+      const speed = 50 + Math.random() * 110;
       this.particles.push({
         type: 'splash',
         x, y,
         vx: Math.cos(angle) * speed,
         vy: Math.sin(angle) * speed,
-        size: 5 + Math.random() * 5,
+        size: 7 + Math.random() * 7,
         color,
         alpha: 0.9,
-        decay: 0.035,
+        decay: 0.03,
       });
     }
   }
 
   update(dt) {
-    // Update tire skid marks
+    // Update tire & paint tracks
     for (let i = this.tireTracks.length - 1; i >= 0; i--) {
       const track = this.tireTracks[i];
       track.life -= track.decay;
@@ -153,8 +205,10 @@ export class ParticleSystem {
       }
 
       if (p.type === 'smoke') {
-        p.size += (p.maxSize - p.size) * 0.05;
+        p.size += (p.maxSize - p.size) * 0.06;
         p.rotation += p.rotSpeed * dt;
+      } else if (p.type === 'bubble') {
+        p.size += Math.sin(p.alpha * 10) * 0.2;
       } else if (p.rotSpeed) {
         p.rotation += p.rotSpeed * dt;
       }
@@ -166,7 +220,6 @@ export class ParticleSystem {
     }
   }
 
-  // Draw ground-level elements (tire skid marks) before rendering cars/props
   renderTracks(ctx) {
     ctx.save();
     ctx.lineCap = 'round';
@@ -182,23 +235,37 @@ export class ParticleSystem {
     ctx.restore();
   }
 
-  // Draw aerial / dynamic particles (smoke, sparkles, confetti)
   renderParticles(ctx) {
     ctx.save();
     for (const p of this.particles) {
       ctx.globalAlpha = Math.max(0, p.alpha);
       ctx.fillStyle = p.color;
 
-      if (p.type === 'smoke' || p.type === 'splash') {
+      if (p.type === 'smoke' || p.type === 'splash' || p.type === 'firework') {
         ctx.beginPath();
         ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
         ctx.fill();
+      } else if (p.type === 'bubble') {
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.strokeStyle = '#38bdf8';
+        ctx.lineWidth = 2;
+        ctx.fillStyle = 'rgba(224, 242, 254, 0.45)';
+        ctx.beginPath();
+        ctx.arc(0, 0, p.size, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        // Bubble shine
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(-p.size * 0.35, -p.size * 0.35, p.size * 0.25, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
       } else if (p.type === 'sparkle' || p.type === 'star') {
         ctx.save();
         ctx.translate(p.x, p.y);
         ctx.rotate(p.rotation);
         ctx.beginPath();
-        // Draw cute 4-point star sparkle
         const s = p.size;
         ctx.moveTo(0, -s);
         ctx.quadraticCurveTo(0, 0, s, 0);

@@ -18,7 +18,7 @@ class SoundEngine {
     this.isBgmPlaying = true;
     
     // Scale for star pickups (major pentatonic for uplifting happy feel)
-    this.starChords = [523.25, 587.33, 659.25, 783.99, 880.00, 1046.50];
+    this.starChords = [523.25, 587.33, 659.25, 783.99, 880.00, 1046.50, 1174.66, 1318.51];
     this.starStreak = 0;
   }
 
@@ -57,7 +57,7 @@ class SoundEngine {
 
     this.engineFilter = this.ctx.createBiquadFilter();
     this.engineFilter.type = 'lowpass';
-    this.engineFilter.frequency.setValueAtTime(300, now);
+    this.engineFilter.frequency.setValueAtTime(320, now);
 
     this.engineOsc1 = this.ctx.createOscillator();
     this.engineOsc1.type = 'sawtooth';
@@ -80,9 +80,9 @@ class SoundEngine {
     if (!this.ctx || !this.engineGain || this.isMuted) return;
     const now = this.ctx.currentTime;
 
-    const baseFreq = 42 + speedFraction * 65 + (isBoosting ? 35 : 0);
-    const targetGain = isThrottling ? 0.08 + speedFraction * 0.06 : 0.03;
-    const targetFilter = 220 + speedFraction * 550 + (isBoosting ? 300 : 0);
+    const baseFreq = 40 + speedFraction * 70 + (isBoosting ? 40 : 0);
+    const targetGain = isThrottling ? 0.08 + speedFraction * 0.07 : 0.03;
+    const targetFilter = 240 + speedFraction * 600 + (isBoosting ? 350 : 0);
 
     this.engineOsc1.frequency.setTargetAtTime(baseFreq, now, 0.05);
     this.engineOsc2.frequency.setTargetAtTime(baseFreq * 1.5, now, 0.05);
@@ -96,7 +96,7 @@ class SoundEngine {
     const now = this.ctx.currentTime;
 
     if (hornType === 'quack') {
-      // Funny Donald Duck quack
+      // Funny duck quack
       const osc = this.ctx.createOscillator();
       const gain = this.ctx.createGain();
       const filter = this.ctx.createBiquadFilter();
@@ -109,7 +109,7 @@ class SoundEngine {
       filter.frequency.setValueAtTime(1200, now);
       filter.Q.setValueAtTime(5, now);
 
-      gain.gain.setValueAtTime(0.2, now);
+      gain.gain.setValueAtTime(0.25, now);
       gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
 
       osc.connect(filter);
@@ -127,7 +127,7 @@ class SoundEngine {
       osc.frequency.setValueAtTime(140, now);
       osc.frequency.exponentialRampToValueAtTime(680, now + 0.28);
 
-      gain.gain.setValueAtTime(0.25, now);
+      gain.gain.setValueAtTime(0.28, now);
       gain.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
 
       osc.connect(gain);
@@ -136,40 +136,40 @@ class SoundEngine {
       osc.start(now);
       osc.stop(now + 0.3);
     } else if (hornType === 'trumpet') {
-      // Jazzy fanfare toot
-      [440, 554, 659].forEach((freq, i) => {
+      // Fanfare toot
+      [440, 554, 659, 880].forEach((freq, i) => {
         const osc = this.ctx.createOscillator();
         const gain = this.ctx.createGain();
         osc.type = 'triangle';
-        osc.frequency.setValueAtTime(freq, now + i * 0.08);
+        osc.frequency.setValueAtTime(freq, now + i * 0.07);
 
-        gain.gain.setValueAtTime(0.18, now + i * 0.08);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.08 + 0.2);
+        gain.gain.setValueAtTime(0.2, now + i * 0.07);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.07 + 0.18);
 
         osc.connect(gain);
         gain.connect(this.masterGain);
 
-        osc.start(now + i * 0.08);
-        osc.stop(now + i * 0.08 + 0.22);
+        osc.start(now + i * 0.07);
+        osc.stop(now + i * 0.07 + 0.2);
       });
     } else if (hornType === 'siren') {
-      // Cute police siren wee-woo
+      // Cute police siren
       const osc = this.ctx.createOscillator();
       const gain = this.ctx.createGain();
       osc.type = 'sine';
       osc.frequency.setValueAtTime(600, now);
-      osc.frequency.linearRampToValueAtTime(900, now + 0.15);
-      osc.frequency.linearRampToValueAtTime(600, now + 0.3);
+      osc.frequency.linearRampToValueAtTime(950, now + 0.14);
+      osc.frequency.linearRampToValueAtTime(600, now + 0.28);
 
-      gain.gain.setValueAtTime(0.18, now);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
+      gain.gain.setValueAtTime(0.2, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.32);
 
       osc.connect(gain);
       gain.connect(this.masterGain);
       osc.start(now);
-      osc.stop(now + 0.35);
+      osc.stop(now + 0.32);
     } else {
-      // Classic friendly dual car horn (440Hz + 554Hz)
+      // Classic friendly car horn
       [440, 554.37].forEach(freq => {
         const osc = this.ctx.createOscillator();
         const gain = this.ctx.createGain();
@@ -180,17 +180,36 @@ class SoundEngine {
         filter.type = 'lowpass';
         filter.frequency.setValueAtTime(1400, now);
 
-        gain.gain.setValueAtTime(0.12, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+        gain.gain.setValueAtTime(0.14, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.26);
 
         osc.connect(filter);
         filter.connect(gain);
         gain.connect(this.masterGain);
 
         osc.start(now);
-        osc.stop(now + 0.28);
+        osc.stop(now + 0.26);
       });
     }
+  }
+
+  playHop() {
+    if (!this.ctx || this.isMuted) return;
+    this.resume();
+    const now = this.ctx.currentTime;
+    const osc = this.ctx.createOscillator();
+    const gain = this.ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(220, now);
+    osc.frequency.exponentialRampToValueAtTime(550, now + 0.18);
+
+    gain.gain.setValueAtTime(0.24, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
+
+    osc.connect(gain);
+    gain.connect(this.masterGain);
+    osc.start(now);
+    osc.stop(now + 0.2);
   }
 
   playStarPickup() {
@@ -205,9 +224,9 @@ class SoundEngine {
 
     osc.type = 'sine';
     osc.frequency.setValueAtTime(freq, now);
-    osc.frequency.exponentialRampToValueAtTime(freq * 1.5, now + 0.15);
+    osc.frequency.exponentialRampToValueAtTime(freq * 1.4, now + 0.15);
 
-    gain.gain.setValueAtTime(0.22, now);
+    gain.gain.setValueAtTime(0.25, now);
     gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
 
     osc.connect(gain);
@@ -222,7 +241,6 @@ class SoundEngine {
     this.resume();
     const now = this.ctx.currentTime;
 
-    // Pop noise
     const bufferSize = this.ctx.sampleRate * 0.05;
     const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
     const output = buffer.getChannelData(0);
@@ -235,10 +253,10 @@ class SoundEngine {
 
     const filter = this.ctx.createBiquadFilter();
     filter.type = 'bandpass';
-    filter.frequency.setValueAtTime(800, now);
+    filter.frequency.setValueAtTime(900, now);
 
     const gain = this.ctx.createGain();
-    gain.gain.setValueAtTime(0.3, now);
+    gain.gain.setValueAtTime(0.35, now);
     gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
 
     whiteNoise.connect(filter);
@@ -246,6 +264,88 @@ class SoundEngine {
     gain.connect(this.masterGain);
 
     whiteNoise.start(now);
+  }
+
+  playGoalCheer() {
+    if (!this.ctx || this.isMuted) return;
+    this.resume();
+    const now = this.ctx.currentTime;
+    // Cheerful Goal Fanfare: C5 -> E5 -> G5 -> C6 high sustain
+    [523.25, 659.25, 783.99, 1046.50, 1318.51].forEach((freq, i) => {
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(freq, now + i * 0.09);
+
+      gain.gain.setValueAtTime(0.3, now + i * 0.09);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.09 + 0.5);
+
+      osc.connect(gain);
+      gain.connect(this.masterGain);
+
+      osc.start(now + i * 0.09);
+      osc.stop(now + i * 0.09 + 0.52);
+    });
+  }
+
+  playBallKick() {
+    if (!this.ctx || this.isMuted) return;
+    this.resume();
+    const now = this.ctx.currentTime;
+    const osc = this.ctx.createOscillator();
+    const gain = this.ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(280, now);
+    osc.frequency.exponentialRampToValueAtTime(80, now + 0.12);
+
+    gain.gain.setValueAtTime(0.35, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+
+    osc.connect(gain);
+    gain.connect(this.masterGain);
+    osc.start(now);
+    osc.stop(now + 0.15);
+  }
+
+  playCarWashBubbles() {
+    if (!this.ctx || this.isMuted) return;
+    this.resume();
+    const now = this.ctx.currentTime;
+    [800, 1100, 1400, 1600].forEach((freq, i) => {
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, now + i * 0.06);
+      osc.frequency.exponentialRampToValueAtTime(freq * 1.2, now + i * 0.06 + 0.08);
+
+      gain.gain.setValueAtTime(0.18, now + i * 0.06);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.06 + 0.1);
+
+      osc.connect(gain);
+      gain.connect(this.masterGain);
+      osc.start(now + i * 0.06);
+      osc.stop(now + i * 0.06 + 0.1);
+    });
+  }
+
+  playRingPass() {
+    if (!this.ctx || this.isMuted) return;
+    this.resume();
+    const now = this.ctx.currentTime;
+    [659.25, 880.00, 1318.51].forEach((freq, i) => {
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, now + i * 0.05);
+
+      gain.gain.setValueAtTime(0.24, now + i * 0.05);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.05 + 0.25);
+
+      osc.connect(gain);
+      gain.connect(this.masterGain);
+      osc.start(now + i * 0.05);
+      osc.stop(now + i * 0.05 + 0.26);
+    });
   }
 
   playBounce() {
@@ -257,9 +357,9 @@ class SoundEngine {
     const gain = this.ctx.createGain();
     osc.type = 'sine';
     osc.frequency.setValueAtTime(180, now);
-    osc.frequency.exponentialRampToValueAtTime(460, now + 0.25);
+    osc.frequency.exponentialRampToValueAtTime(520, now + 0.26);
 
-    gain.gain.setValueAtTime(0.25, now);
+    gain.gain.setValueAtTime(0.3, now);
     gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
 
     osc.connect(gain);
@@ -277,10 +377,10 @@ class SoundEngine {
     const osc = this.ctx.createOscillator();
     const gain = this.ctx.createGain();
     osc.type = 'sawtooth';
-    osc.frequency.setValueAtTime(150, now);
-    osc.frequency.exponentialRampToValueAtTime(550, now + 0.4);
+    osc.frequency.setValueAtTime(160, now);
+    osc.frequency.exponentialRampToValueAtTime(620, now + 0.4);
 
-    gain.gain.setValueAtTime(0.18, now);
+    gain.gain.setValueAtTime(0.2, now);
     gain.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
 
     osc.connect(gain);
@@ -294,7 +394,7 @@ class SoundEngine {
     if (!this.ctx || this.isMuted) return;
     this.resume();
     const now = this.ctx.currentTime;
-    const notes = [523.25, 659.25, 783.99, 1046.50]; // C5, E5, G5, C6 fanfare
+    const notes = [523.25, 659.25, 783.99, 1046.50];
 
     notes.forEach((freq, i) => {
       const osc = this.ctx.createOscillator();
@@ -302,7 +402,7 @@ class SoundEngine {
       osc.type = 'triangle';
       osc.frequency.setValueAtTime(freq, now + i * 0.12);
 
-      gain.gain.setValueAtTime(0.25, now + i * 0.12);
+      gain.gain.setValueAtTime(0.28, now + i * 0.12);
       gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.12 + 0.4);
 
       osc.connect(gain);
@@ -317,7 +417,6 @@ class SoundEngine {
     if (!this.ctx || this.isMuted) return;
     this.resume();
     const now = this.ctx.currentTime;
-    // Cute chirp/cheer
     const osc = this.ctx.createOscillator();
     const gain = this.ctx.createGain();
     osc.type = 'sine';
@@ -325,7 +424,7 @@ class SoundEngine {
     osc.frequency.linearRampToValueAtTime(880, now + 0.1);
     osc.frequency.linearRampToValueAtTime(1100, now + 0.2);
 
-    gain.gain.setValueAtTime(0.2, now);
+    gain.gain.setValueAtTime(0.24, now);
     gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
 
     osc.connect(gain);
@@ -335,7 +434,6 @@ class SoundEngine {
   }
 
   startBgmLoop() {
-    // Joyful, soft, subtle background marimba arpeggios
     const notes = [261.63, 329.63, 392.00, 523.25, 392.00, 329.63];
     let noteIdx = 0;
 

@@ -1,8 +1,9 @@
 /**
- * Infinite World Manager: Dynamic Chunk Streaming, Time-of-Day Lighting & Weather
+ * Infinite World Manager: Dynamic Chunk Streaming, Day/Night Lighting & Friendly NPC Traffic
  */
 
 import { Chunk, CHUNK_SIZE } from './chunks.js';
+import { sounds } from '../engine/audio.js';
 
 export const TIME_OF_DAY = {
   DAY: { id: 'day', name: 'Sunny Day', icon: '☀️', ambientColor: 'rgba(0, 0, 0, 0)' },
@@ -13,10 +14,14 @@ export const TIME_OF_DAY = {
 export class WorldManager {
   constructor(collectiblesManager) {
     this.collectibles = collectiblesManager;
-    this.chunks = new Map(); // key "cx,cy" -> Chunk instance
+    this.chunks = new Map();
     this.currentTimeIndex = 0;
     this.timeKeys = [TIME_OF_DAY.DAY, TIME_OF_DAY.SUNSET, TIME_OF_DAY.NIGHT];
     this.time = 0;
+
+    // Friendly NPC Cars roaming the world roads
+    this.npcCars = [];
+    this.spawnNPCs();
   }
 
   get currentTime() {
@@ -28,11 +33,40 @@ export class WorldManager {
     return this.currentTime;
   }
 
-  update(dt, camera) {
+  spawnNPCs() {
+    const npcTypes = [
+      { name: 'Duck Mobile', color: '#ffbe0b', topper: '🦆', speed: 180 },
+      { name: 'Pink Buggy', color: '#ff70a6', topper: '👑', speed: 200 },
+      { name: 'Mint Cruiser', color: '#06d6a0', topper: '🍩', speed: 160 },
+      { name: 'Blue Beetle', color: '#00b4d8', topper: '🚁', speed: 210 },
+      { name: 'Purple Star', color: '#8338ec', topper: '🎂', speed: 190 },
+    ];
+
+    for (let i = 0; i < 8; i++) {
+      const type = npcTypes[i % npcTypes.length];
+      const isHorizontal = i % 2 === 0;
+      this.npcCars.push({
+        x: (i - 4) * 800 + 400,
+        y: 800 + (isHorizontal ? -30 : (i - 4) * 800),
+        angle: isHorizontal ? 0 : Math.PI / 2,
+        speed: type.speed,
+        color: type.color,
+        topper: type.topper,
+        name: type.name,
+        isHorizontal,
+        reactionEmoji: null,
+        reactionTimer: 0,
+        length: 76,
+        width: 42,
+      });
+    }
+  }
+
+  update(dt, camera, playerCar) {
     this.time += dt;
 
-    // Determine which chunks are visible inside camera bounds
-    const bounds = camera.getViewportBounds(200);
+    // 1. Manage visible chunks
+    const bounds = camera.getViewportBounds(300);
     const minCX = Math.floor(bounds.left / CHUNK_SIZE);
     const maxCX = Math.floor(bounds.right / CHUNK_SIZE);
     const minCY = Math.floor(bounds.top / CHUNK_SIZE);
@@ -49,7 +83,6 @@ export class WorldManager {
           const chunk = new Chunk(cx, cy);
           this.chunks.set(key, chunk);
 
-          // Populate collectibles from this chunk into global manager
           for (const item of chunk.collectibles) {
             item._chunkKey = key;
             this.collectibles.addItem(item);
@@ -62,19 +95,58 @@ export class WorldManager {
       }
     }
 
-    // Unload distant chunks to save memory
+    // Unload distant chunks
     for (const [key, chunk] of this.chunks.entries()) {
       if (!neededKeys.has(key)) {
-        // Keep chunks within a 2-chunk radius of camera
         const [cx, cy] = key.split(',').map(Number);
         const centerCX = Math.floor(camera.x / CHUNK_SIZE);
         const centerCY = Math.floor(camera.y / CHUNK_SIZE);
 
         if (Math.abs(cx - centerCX) > 3 || Math.abs(cy - centerCY) > 3) {
-          // Remove items belonging to this chunk
           this.collectibles.items = this.collectibles.items.filter(it => it._chunkKey !== key);
           this.collectibles.animalFriends = this.collectibles.animalFriends.filter(af => af._chunkKey !== key);
+          this.collectibles.soccerBalls = this.collectibles.soccerBalls.filter(sb => sb._chunkKey !== key);
+          this.collectibles.goals = this.collectibles.goals.filter(g => g._chunkKey !== key);
           this.chunks.delete(key);
+        }
+      }
+    }
+
+    // 2. Update NPC Friendly Cars
+    for (const npc of this.npcCars) {
+      // Move along road axis
+      if (npc.isHorizontal) {
+        npc.x += npc.speed * dt;
+        npc.angle = 0;
+        // Wrap around player view
+        if (npc.x > camera.x + 3000) npc.x = camera.x - 3000;
+        if (npc.x < camera.x - 3000) npc.x = camera.x + 3000;
+      } else {
+        npc.y += npc.speed * dt;
+        npc.angle = Math.PI / 2;
+        if (npc.y > camera.y + 3000) npc.y = camera.y - 3000;
+        if (npc.y < camera.y - 3000) npc.y = camera.y + 3000;
+      }
+
+      // Check distance to player
+      if (playerCar) {
+        const dx = playerCar.x - npc.x;
+        const dy = playerCar.y - npc.y;
+        const dist = Math.hypot(dx, dy);
+
+        // If player honks or drives very close, NPC responds!
+        if (dist < 180 && !npc.reactionEmoji) {
+          const happyEmojis = ['👋', '🎉', '💖', '⭐', '🚗'];
+          npc.reactionEmoji = happyEmojis[Math.floor(Math.random() * happyEmojis.length)];
+          npc.reactionTimer = 2.5;
+          sounds.playHorn('beep');
+        }
+      }
+
+      if (npc.reactionTimer > 0) {
+        npc.reactionTimer -= dt;
+        if (npc.reactionTimer <= 0) {
+          npc.reactionEmoji = null;
         }
       }
     }
@@ -98,6 +170,72 @@ export class WorldManager {
         chunk.renderProps(ctx, this.time);
       }
     }
+
+    // Render Friendly NPC Cars
+    this.renderNPCs(ctx, bounds);
+  }
+
+  renderNPCs(ctx, bounds) {
+    for (const npc of this.npcCars) {
+      if (bounds && (npc.x < bounds.left - 100 || npc.x > bounds.right + 100 ||
+                     npc.y < bounds.top - 100 || npc.y > bounds.bottom + 100)) {
+        continue;
+      }
+
+      ctx.save();
+      ctx.translate(npc.x, npc.y);
+      ctx.rotate(npc.angle);
+
+      // Shadow
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.25)';
+      ctx.beginPath();
+      ctx.ellipse(6, 6, npc.length / 2, npc.width / 2, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Body
+      ctx.fillStyle = npc.color;
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.roundRect(-npc.length / 2, -npc.width / 2, npc.length, npc.width, 10);
+      ctx.fill();
+      ctx.stroke();
+
+      // Windshield
+      ctx.fillStyle = '#bae6fd';
+      ctx.beginPath();
+      ctx.roundRect(npc.length * 0.1, -npc.width / 2 + 5, 16, npc.width - 10, 4);
+      ctx.fill();
+
+      // Roof Topper
+      if (npc.topper) {
+        ctx.font = '28px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(npc.topper, -4, 0);
+      }
+
+      // Reaction Bubble if waving
+      if (npc.reactionEmoji) {
+        ctx.save();
+        ctx.rotate(-npc.angle); // Keep bubble upright
+        ctx.fillStyle = '#ffffff';
+        ctx.strokeStyle = '#333';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.roundRect(-24, -54, 48, 32, 8);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.font = '22px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(npc.reactionEmoji, 0, -38);
+        ctx.restore();
+      }
+
+      ctx.restore();
+    }
   }
 
   renderLighting(ctx, canvas, car, camera) {
@@ -105,11 +243,9 @@ export class WorldManager {
     if (current.id === 'day') return;
 
     ctx.save();
-    // Night / Sunset ambient darkness overlay
     ctx.fillStyle = current.ambientColor;
     ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-    // If Night, draw glowing headlights cone emanating from player car
     if (current.id === 'night') {
       const screenCar = camera.worldToScreen(car.x, car.y);
       const angle = car.angle;
@@ -118,18 +254,17 @@ export class WorldManager {
       ctx.translate(screenCar.x, screenCar.y);
       ctx.rotate(angle);
 
-      // Light beam gradient
-      const lightGrad = ctx.createRadialGradient(0, 0, 20, 180, 0, 240);
-      lightGrad.addColorStop(0, 'rgba(254, 240, 138, 0.45)');
-      lightGrad.addColorStop(0.6, 'rgba(254, 240, 138, 0.15)');
+      const lightGrad = ctx.createRadialGradient(0, 0, 30, 240, 0, 320);
+      lightGrad.addColorStop(0, 'rgba(254, 240, 138, 0.55)');
+      lightGrad.addColorStop(0.6, 'rgba(254, 240, 138, 0.2)');
       lightGrad.addColorStop(1, 'rgba(254, 240, 138, 0)');
 
       ctx.fillStyle = lightGrad;
       ctx.beginPath();
-      ctx.moveTo(15, -12);
-      ctx.lineTo(240, -90);
-      ctx.lineTo(240, 90);
-      ctx.lineTo(15, 12);
+      ctx.moveTo(25, -20);
+      ctx.lineTo(320, -130);
+      ctx.lineTo(320, 130);
+      ctx.lineTo(25, 20);
       ctx.closePath();
       ctx.fill();
 

@@ -20,12 +20,11 @@ class Game {
     this.garageCanvas = document.getElementById('garagePreviewCanvas');
     this.garageCtx = this.garageCanvas ? this.garageCanvas.getContext('2d') : null;
 
-    // Subsystems
     this.input = new InputManager();
     this.camera = new Camera(this.canvas);
     this.particles = new ParticleSystem();
     this.collectibles = new CollectibleManager(this.particles);
-    this.car = new Car(700, 700); // Start at Sunny Valley Farm
+    this.car = new Car(800, 800); // Start near Sunny Valley Farm
     this.world = new WorldManager(this.collectibles);
     this.rewards = new RewardsManager();
     this.quests = new QuestManager(this.rewards, this.particles);
@@ -38,7 +37,6 @@ class Game {
     this.setupGarageModal();
     this.setupStickersModal();
 
-    // Start Main Loop
     requestAnimationFrame((t) => this.loop(t));
   }
 
@@ -53,7 +51,6 @@ class Game {
     window.addEventListener('resize', resize);
     resize();
 
-    // Initialize Audio Context on first interaction
     const initAudio = () => {
       sounds.init();
       window.removeEventListener('pointerdown', initAudio);
@@ -73,6 +70,22 @@ class Game {
         audioIcon.textContent = isMuted ? '🔇' : '🔊';
       });
     }
+
+    // Paint Mode Toggle
+    const btnPaint = document.getElementById('btn-toggle-paint');
+    const paintLabel = document.getElementById('paint-label');
+    const togglePaint = () => {
+      const isPainting = this.car.togglePaintMode();
+      if (btnPaint) {
+        btnPaint.classList.toggle('active', isPainting);
+        if (paintLabel) paintLabel.textContent = isPainting ? 'Paint: ON! 🌈' : 'Paint: OFF';
+      }
+      sounds.playBounce();
+      if (isPainting) this.rewards.unlock('paint_artist');
+    };
+
+    btnPaint?.addEventListener('click', togglePaint);
+    this.togglePaintMode = togglePaint;
 
     // Time of Day Toggle
     const btnTime = document.getElementById('btn-toggle-time');
@@ -224,17 +237,18 @@ class Game {
 
   onStuntLand(stuntData) {
     if (stuntData.spins >= 1) {
-      this.camera.shake(16);
+      this.camera.shake(18);
       sounds.playVictory();
-      this.particles.addConfetti(this.car.x, this.car.y, 45);
-      const bonus = stuntData.spins * 20;
+      this.particles.addFireworks(this.car.x, this.car.y, 45);
+      this.particles.addConfetti(this.car.x, this.car.y, 50);
+      const bonus = stuntData.spins * 25;
       this.rewards.addStars(bonus);
       this.rewards.unlock('stunt_spin');
       this.quests.showCelebrationBanner(`SUPER ${stuntData.spins * 360}° SPIN! 🚀`, `+${bonus} Bonus Stars!`);
     } else if (stuntData.airTime > 0.6) {
-      this.camera.shake(10);
+      this.camera.shake(12);
       sounds.playBounce();
-      this.particles.addStarSparkleBurst(this.car.x, this.car.y, 14);
+      this.particles.addStarSparkleBurst(this.car.x, this.car.y, 16);
       this.rewards.addStars(10);
       this.quests.showCelebrationBanner('AWESOME JUMP! 🌟', '+10 Bonus Stars!');
     }
@@ -247,16 +261,21 @@ class Game {
     // 1. Read Inputs
     const inputState = this.input.getState();
 
+    // Toggle Paint with KeyP or touch
+    if (inputState.paintTrigger) {
+      this.togglePaintMode();
+    }
+
     // 2. Update Car Physics
     this.car.update(dt, inputState, this.particles, (stunt) => this.onStuntLand(stunt));
 
     // 3. Update Camera
     this.camera.update(this.car, dt);
 
-    // 4. Update World Chunks
-    this.world.update(dt, this.camera);
+    // 4. Update World Chunks & NPC Traffic
+    this.world.update(dt, this.camera, this.car);
 
-    // 5. Update Collectibles & Animal Friends
+    // 5. Update Collectibles, Soccer Balls & Animal Friends
     this.collectibles.update(dt, this.car, (eventType, item) => {
       this.quests.onGameEvent(eventType, item, this.car);
     });
@@ -295,19 +314,19 @@ class Game {
     // A. World Ground & Road Segments
     this.world.renderGround(ctx, this.camera);
 
-    // B. Ground Tire Tracks
+    // B. Ground Tire & Rainbow Paint Tracks
     this.particles.renderTracks(ctx);
 
-    // C. World Props, Trees, & Landmarks
+    // C. World Props, Trees, Landmarks & Friendly NPC Cars
     this.world.renderProps(ctx, this.camera);
 
-    // D. Collectibles & Animals
+    // D. Collectibles, Soccer Balls & Animals
     this.collectibles.render(ctx, this.camera.getViewportBounds());
 
     // E. Player Vehicle
     this.car.render(ctx);
 
-    // F. Airborne Particles (Smoke, Confetti, Star Sparkles)
+    // F. Airborne Particles (Smoke, Confetti, Star Sparkles, Soap Bubbles, Fireworks)
     this.particles.renderParticles(ctx);
 
     // Restore Camera Transform
@@ -327,9 +346,8 @@ class Game {
 
     gctx.save();
     gctx.translate(this.garageCanvas.width / 2, this.garageCanvas.height / 2);
-    gctx.scale(1.4, 1.4);
+    gctx.scale(1.1, 1.1);
 
-    // Create a temporary dummy car representation to render cleanly in garage
     const tempCar = new Car(0, 0);
     tempCar.modelKey = this.car.modelKey;
     tempCar.primaryColor = this.car.primaryColor;
@@ -342,7 +360,6 @@ class Game {
   }
 }
 
-// Start Game when DOM is ready
 window.addEventListener('DOMContentLoaded', () => {
   window.game = new Game();
 });

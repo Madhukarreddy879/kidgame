@@ -1,5 +1,5 @@
 /**
- * Vector-drawn Landmarks across the Infinite World
+ * Vector-drawn Landmarks across the Infinite World with Enhanced Graphics & Size
  */
 
 export class LandmarkRenderer {
@@ -19,6 +19,12 @@ export class LandmarkRenderer {
         break;
       case 'stunt_arena':
         this.drawStuntArena(ctx, landmark, time);
+        break;
+      case 'stadium_goals':
+        this.drawSoccerStadium(ctx, landmark, time);
+        break;
+      case 'car_wash_station':
+        this.drawCarWashStation(ctx, landmark, time);
         break;
       case 'windmill':
         this.drawWindmill(ctx, landmark, time);
@@ -41,230 +47,283 @@ export class LandmarkRenderer {
     // Red Barn
     ctx.fillStyle = '#b91c1c';
     ctx.strokeStyle = '#7f1d1d';
-    ctx.lineWidth = 4;
+    ctx.lineWidth = 5;
     ctx.beginPath();
-    ctx.roundRect(-60, -50, 120, 90, 8);
+    ctx.roundRect(-90, -75, 180, 135, 12);
     ctx.fill();
     ctx.stroke();
 
     // Barn Roof
     ctx.fillStyle = '#f87171';
     ctx.beginPath();
-    ctx.moveTo(-70, -50);
-    ctx.lineTo(0, -95);
-    ctx.lineTo(70, -50);
+    ctx.moveTo(-105, -75);
+    ctx.lineTo(0, -140);
+    ctx.lineTo(105, -75);
     ctx.closePath();
     ctx.fill();
     ctx.stroke();
 
     // White Barn X doors
     ctx.strokeStyle = '#ffffff';
-    ctx.lineWidth = 4;
-    ctx.strokeRect(-25, -10, 50, 50);
+    ctx.lineWidth = 5;
+    ctx.strokeRect(-38, -15, 76, 75);
     ctx.beginPath();
-    ctx.moveTo(-25, -10);
-    ctx.lineTo(25, 40);
-    ctx.moveTo(25, -10);
-    ctx.lineTo(-25, 40);
+    ctx.moveTo(-38, -15);
+    ctx.lineTo(38, 60);
+    ctx.moveTo(38, -15);
+    ctx.lineTo(-38, 60);
     ctx.stroke();
 
     // Silo on side
     ctx.fillStyle = '#94a3b8';
     ctx.beginPath();
-    ctx.roundRect(65, -60, 35, 100, 10);
+    ctx.roundRect(100, -90, 50, 150, 14);
     ctx.fill();
 
-    // Farm Animal emoji badge
-    ctx.font = '36px sans-serif';
+    // Farm Animal emoji badges
+    ctx.font = '54px sans-serif';
     ctx.textAlign = 'center';
-    ctx.fillText('🐮', -100, 20);
-    ctx.fillText('🐷', 110, 20);
+    ctx.fillText('🐮', -150, 30);
+    ctx.fillText('🐷', 165, 30);
 
     // Name sign
     ctx.fillStyle = '#1e293b';
-    ctx.font = 'bold 16px "Fredoka", sans-serif';
-    ctx.fillText('🚜 Sunny Valley Farm', 0, 64);
+    ctx.font = 'bold 22px "Fredoka", sans-serif';
+    ctx.fillText('🚜 Sunny Valley Farm', 0, 95);
   }
 
   static drawIceCreamShop(ctx, landmark, time) {
     // Pastel Pink / Mint Shop
     ctx.fillStyle = '#fbcfe8';
     ctx.strokeStyle = '#f472b6';
-    ctx.lineWidth = 4;
+    ctx.lineWidth = 5;
     ctx.beginPath();
-    ctx.roundRect(-70, -40, 140, 80, 12);
+    ctx.roundRect(-100, -60, 200, 120, 18);
     ctx.fill();
     ctx.stroke();
 
     // Striped Awning
     const stripes = 7;
-    const w = 140 / stripes;
+    const w = 200 / stripes;
     for (let i = 0; i < stripes; i++) {
       ctx.fillStyle = i % 2 === 0 ? '#ec4899' : '#ffffff';
-      ctx.fillRect(-70 + i * w, -50, w, 18);
+      ctx.fillRect(-100 + i * w, -75, w, 26);
     }
 
     // Giant Ice cream cone on roof
-    ctx.font = '54px sans-serif';
+    ctx.font = '76px sans-serif';
     ctx.textAlign = 'center';
-    ctx.fillText('🍨', 0, -65);
+    ctx.fillText('🍨', 0, -95);
 
     // Title text
     ctx.fillStyle = '#be185d';
-    ctx.font = 'bold 16px "Fredoka", sans-serif';
-    ctx.fillText('🍦 Rainbow Scoops', 0, 60);
+    ctx.font = 'bold 22px "Fredoka", sans-serif';
+    ctx.fillText('🍦 Rainbow Scoops', 0, 90);
+  }
+
+  static drawSoccerStadium(ctx, landmark, time) {
+    // Soccer Field Turf Lines
+    ctx.fillStyle = '#15803d';
+    ctx.fillRect(-180, -110, 360, 220);
+
+    ctx.strokeStyle = '#ffffff';
+    ctx.lineWidth = 4;
+    ctx.strokeRect(-170, -100, 340, 200);
+
+    // Center Line & Circle
+    ctx.beginPath();
+    ctx.moveTo(0, -100);
+    ctx.lineTo(0, 100);
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.arc(0, 0, 50, 0, Math.PI * 2);
+    ctx.stroke();
+
+    // Stadium Banner
+    ctx.fillStyle = '#ffffff';
+    ctx.font = 'bold 20px "Fredoka", sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('⚽ Kids Soccer Stadium ⚽', 0, -125);
+  }
+
+  static drawCarWashStation(ctx, landmark, time) {
+    // Car Wash Canopy
+    ctx.fillStyle = '#e0f2fe';
+    ctx.strokeStyle = '#38bdf8';
+    ctx.lineWidth = 5;
+    ctx.beginPath();
+    ctx.roundRect(-120, -70, 240, 140, 16);
+    ctx.fill();
+    ctx.stroke();
+
+    // Rotating Foam Brushes
+    const brushAngle = time * 4;
+    ctx.save();
+    ctx.translate(-70, 0);
+    ctx.rotate(brushAngle);
+    ctx.font = '48px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('🫧', 0, 0);
+    ctx.restore();
+
+    ctx.save();
+    ctx.translate(70, 0);
+    ctx.rotate(-brushAngle);
+    ctx.font = '48px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('🫧', 0, 0);
+    ctx.restore();
+
+    // Title text
+    ctx.fillStyle = '#0369a1';
+    ctx.font = 'bold 22px "Fredoka", sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('🧼 Bubble Sparkle Car Wash', 0, 105);
   }
 
   static drawLighthouse(ctx, landmark, time) {
-    // Seaside Lighthouse Tower
     const beamAngle = time * 0.8;
 
-    // Glowing rotating light beam
+    // Light beam
     ctx.save();
-    ctx.translate(0, -90);
+    ctx.translate(0, -120);
     ctx.rotate(beamAngle);
-    const grad = ctx.createRadialGradient(0, 0, 10, 0, 0, 220);
-    grad.addColorStop(0, 'rgba(254, 240, 138, 0.7)');
+    const grad = ctx.createRadialGradient(0, 0, 15, 0, 0, 320);
+    grad.addColorStop(0, 'rgba(254, 240, 138, 0.75)');
     grad.addColorStop(1, 'rgba(254, 240, 138, 0)');
     ctx.fillStyle = grad;
     ctx.beginPath();
     ctx.moveTo(0, 0);
-    ctx.arc(0, 0, 220, -0.35, 0.35);
+    ctx.arc(0, 0, 320, -0.4, 0.4);
     ctx.closePath();
     ctx.fill();
     ctx.restore();
 
-    // Tower Body (Red & White stripes)
-    const towerH = 100;
+    // Tower Body
     ctx.fillStyle = '#ffffff';
     ctx.beginPath();
-    ctx.moveTo(-30, 20);
-    ctx.lineTo(-18, -80);
-    ctx.lineTo(18, -80);
-    ctx.lineTo(30, 20);
+    ctx.moveTo(-40, 30);
+    ctx.lineTo(-24, -110);
+    ctx.lineTo(24, -110);
+    ctx.lineTo(40, 30);
     ctx.closePath();
     ctx.fill();
 
     // Red Stripes
     ctx.fillStyle = '#ef4444';
-    ctx.fillRect(-22, -60, 44, 20);
-    ctx.fillRect(-27, -20, 54, 22);
+    ctx.fillRect(-30, -85, 60, 28);
+    ctx.fillRect(-36, -30, 72, 30);
 
     // Lantern Room
     ctx.fillStyle = '#fef08a';
     ctx.beginPath();
-    ctx.arc(0, -85, 14, 0, Math.PI * 2);
+    ctx.arc(0, -118, 18, 0, Math.PI * 2);
     ctx.fill();
 
-    // Dome Cap
+    // Dome
     ctx.fillStyle = '#1e293b';
     ctx.beginPath();
-    ctx.arc(0, -95, 16, Math.PI, 0);
+    ctx.arc(0, -130, 20, Math.PI, 0);
     ctx.fill();
 
-    // Base Rocks
-    ctx.font = '28px sans-serif';
-    ctx.fillText('🌊', -50, 20);
-    ctx.fillText('🌊', 50, 20);
+    ctx.font = '36px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('🌊', -70, 30);
+    ctx.fillText('🌊', 70, 30);
   }
 
   static drawStuntArena(ctx, landmark, time) {
-    // Stadium Track Circle
     ctx.strokeStyle = '#f59e0b';
-    ctx.lineWidth = 8;
+    ctx.lineWidth = 12;
     ctx.beginPath();
-    ctx.arc(0, 0, 110, 0, Math.PI * 2);
+    ctx.arc(0, 0, 150, 0, Math.PI * 2);
     ctx.stroke();
 
-    // Center Big Star / Logo
-    ctx.font = '54px sans-serif';
+    ctx.font = '76px sans-serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillText('🎪', 0, 0);
 
-    // Flags
-    const flagBounce = Math.sin(time * 4) * 5;
-    ctx.font = '28px sans-serif';
-    ctx.fillText('🚩', -90, -90 + flagBounce);
-    ctx.fillText('🏁', 90, -90 - flagBounce);
-    ctx.fillText('🚀', 0, 110);
+    const flagBounce = Math.sin(time * 4) * 6;
+    ctx.font = '38px sans-serif';
+    ctx.fillText('🚩', -120, -120 + flagBounce);
+    ctx.fillText('🏁', 120, -120 - flagBounce);
+    ctx.fillText('🚀', 0, 150);
   }
 
   static drawWindmill(ctx, landmark, time) {
-    // Windmill Base
     ctx.fillStyle = '#fed7aa';
     ctx.strokeStyle = '#ea580c';
-    ctx.lineWidth = 3;
+    ctx.lineWidth = 4;
     ctx.beginPath();
-    ctx.moveTo(-25, 30);
-    ctx.lineTo(-15, -45);
-    ctx.lineTo(15, -45);
-    ctx.lineTo(25, 30);
+    ctx.moveTo(-35, 40);
+    ctx.lineTo(-20, -60);
+    ctx.lineTo(20, -60);
+    ctx.lineTo(35, 40);
     ctx.closePath();
     ctx.fill();
     ctx.stroke();
 
     // Rotating Sails
     ctx.save();
-    ctx.translate(0, -45);
+    ctx.translate(0, -60);
     ctx.rotate(time * 1.5);
     ctx.strokeStyle = '#451a03';
-    ctx.lineWidth = 4;
+    ctx.lineWidth = 5;
     ctx.fillStyle = '#ffffff';
 
     for (let i = 0; i < 4; i++) {
       ctx.rotate(Math.PI / 2);
       ctx.beginPath();
       ctx.moveTo(0, 0);
-      ctx.lineTo(45, 0);
+      ctx.lineTo(60, 0);
       ctx.stroke();
 
-      ctx.fillRect(10, -8, 32, 16);
-      ctx.strokeRect(10, -8, 32, 16);
+      ctx.fillRect(15, -10, 42, 20);
+      ctx.strokeRect(15, -10, 42, 20);
     }
     ctx.restore();
 
-    // Flower Bed
-    ctx.font = '22px sans-serif';
-    ctx.fillText('🌷🌸🌷', 0, 42);
+    ctx.font = '30px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('🌷🌸🌷', 0, 58);
   }
 
   static drawDinoPark(ctx, landmark, time) {
-    // Huge friendly green dinosaur statue
-    const nod = Math.sin(time * 2) * 4;
-    ctx.font = '64px sans-serif';
+    const nod = Math.sin(time * 2) * 6;
+    ctx.font = '86px sans-serif';
     ctx.textAlign = 'center';
     ctx.fillText('🦕', 0, nod);
 
     ctx.fillStyle = '#166534';
-    ctx.font = 'bold 16px "Fredoka", sans-serif';
-    ctx.fillText('🌴 Dino Safari Park', 0, 50);
+    ctx.font = 'bold 22px "Fredoka", sans-serif';
+    ctx.fillText('🌴 Dino Safari Park', 0, 70);
   }
 
   static drawPizzaDiner(ctx, landmark, time) {
-    // Retro Diner
     ctx.fillStyle = '#fef08a';
     ctx.strokeStyle = '#ca8a04';
-    ctx.lineWidth = 4;
+    ctx.lineWidth = 5;
     ctx.beginPath();
-    ctx.roundRect(-60, -35, 120, 70, 10);
+    ctx.roundRect(-85, -50, 170, 100, 14);
     ctx.fill();
     ctx.stroke();
 
     // Giant Pizza on roof
-    ctx.font = '50px sans-serif';
+    ctx.font = '68px sans-serif';
     ctx.textAlign = 'center';
-    ctx.fillText('🍕', 0, -50);
+    ctx.fillText('🍕', 0, -70);
 
     ctx.fillStyle = '#b45309';
-    ctx.font = 'bold 16px "Fredoka", sans-serif';
-    ctx.fillText("🍕 Luigi's Pizza", 0, 54);
+    ctx.font = 'bold 22px "Fredoka", sans-serif';
+    ctx.fillText("🍕 Luigi's Pizza", 0, 78);
   }
 
   static drawGenericBuilding(ctx, landmark) {
     ctx.fillStyle = '#e2e8f0';
     ctx.beginPath();
-    ctx.roundRect(-40, -40, 80, 80, 8);
+    ctx.roundRect(-50, -50, 100, 100, 10);
     ctx.fill();
   }
 }

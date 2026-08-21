@@ -12,11 +12,13 @@ export class InputManager {
       right: false,
       horn: false,
       boost: false,
+      paint: false,
     };
 
     this.hornJustPressed = false;
     this.resetJustPressed = false;
     this.boostJustPressed = false;
+    this.paintJustPressed = false;
 
     this.setupKeyboard();
     this.setupTouchControls();
@@ -24,7 +26,6 @@ export class InputManager {
 
   setupKeyboard() {
     window.addEventListener('keydown', (e) => {
-      // Prevent scrolling with arrows/space
       if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) {
         e.preventDefault();
       }
@@ -34,6 +35,9 @@ export class InputManager {
       }
       if ((e.code === 'ShiftLeft' || e.code === 'ShiftRight' || e.code === 'KeyB') && !this.keys['ShiftLeft']) {
         this.boostJustPressed = true;
+      }
+      if (e.code === 'KeyP' && !this.keys['KeyP']) {
+        this.paintJustPressed = true;
       }
       if (e.code === 'KeyR' && !this.keys['KeyR']) {
         this.resetJustPressed = true;
@@ -59,6 +63,7 @@ export class InputManager {
         btn.classList.add('active');
         if (isInstantAction === 'horn') this.hornJustPressed = true;
         if (isInstantAction === 'boost') this.boostJustPressed = true;
+        if (isInstantAction === 'paint') this.paintJustPressed = true;
       };
 
       const deactivate = (e) => {
@@ -80,9 +85,9 @@ export class InputManager {
     bindTouchBtn('btn-touch-right', 'right');
     bindTouchBtn('btn-touch-horn', 'horn', 'horn');
     bindTouchBtn('btn-touch-boost', 'boost', 'boost');
+    bindTouchBtn('btn-touch-paint', 'paint', 'paint');
   }
 
-  // Poll Gamepad if connected
   pollGamepad() {
     const gamepads = navigator.getGamepads ? navigator.getGamepads() : [];
     if (!gamepads) return null;
@@ -110,13 +115,11 @@ export class InputManager {
     let throttle = 0;
     let steer = 0;
 
-    // 1. Keyboard
     if (this.keys['KeyW'] || this.keys['ArrowUp']) throttle += 1;
     if (this.keys['KeyS'] || this.keys['ArrowDown']) throttle -= 1;
     if (this.keys['KeyA'] || this.keys['ArrowLeft']) steer -= 1;
     if (this.keys['KeyD'] || this.keys['ArrowRight']) steer += 1;
 
-    // 2. Touch
     if (this.touchState.gas) throttle += 1;
     if (this.touchState.brake) throttle -= 1;
     if (this.touchState.left) steer -= 1;
@@ -125,7 +128,6 @@ export class InputManager {
     let horn = this.keys['Space'] || this.touchState.horn;
     let boost = this.keys['ShiftLeft'] || this.keys['ShiftRight'] || this.keys['KeyB'] || this.touchState.boost;
 
-    // 3. Gamepad override if active
     const gp = this.pollGamepad();
     if (gp) {
       if (Math.abs(gp.throttle) > 0.1) throttle = gp.throttle;
@@ -134,7 +136,6 @@ export class InputManager {
       if (gp.boost) boost = true;
     }
 
-    // Single-frame edge triggers
     const hornTrigger = this.hornJustPressed;
     this.hornJustPressed = false;
 
@@ -144,6 +145,9 @@ export class InputManager {
     const boostTrigger = this.boostJustPressed;
     this.boostJustPressed = false;
 
+    const paintTrigger = this.paintJustPressed;
+    this.paintJustPressed = false;
+
     return {
       throttle: Math.max(-1, Math.min(1, throttle)),
       steer: Math.max(-1, Math.min(1, steer)),
@@ -152,6 +156,7 @@ export class InputManager {
       hornTrigger,
       resetTrigger,
       boostTrigger,
+      paintTrigger,
     };
   }
 }

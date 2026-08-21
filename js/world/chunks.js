@@ -1,12 +1,11 @@
 /**
- * Procedural Endless Chunk Generator with Varied Biomes, Seamless Roads, Ramps & Props
+ * Procedural Endless Chunk Generator with Varied Biomes, Wider Roads, Soccer Fields & Interactive Props
  */
 
 import { LandmarkRenderer } from './landmarks.js';
 
-export const CHUNK_SIZE = 1400;
+export const CHUNK_SIZE = 1600;
 
-// Fast integer hash for deterministic procedural generation
 export function hashCoord(cx, cy) {
   let h = (cx * 73856093) ^ (cy * 19349663);
   h = (h ^ (h >>> 16)) * 0x45d9f3b;
@@ -81,7 +80,6 @@ export class Chunk {
     this.worldY = cy * CHUNK_SIZE;
     this.seed = hashCoord(cx, cy);
 
-    // Pick biome deterministically based on coordinates
     const biomeIdx = Math.abs((cx * 3 + cy * 7) % BIOME_KEYS.length);
     this.biomeKey = BIOME_KEYS[biomeIdx];
     this.biome = BIOMES[this.biomeKey];
@@ -100,7 +98,7 @@ export class Chunk {
     const rng = createRNG(this.seed);
     const half = CHUNK_SIZE / 2;
 
-    // 1. Check if this chunk hosts a special Landmark
+    // 1. Landmarks
     const landmarkKey = getSpecialLandmark(this.cx, this.cy);
     if (landmarkKey) {
       this.landmarks.push({
@@ -109,37 +107,53 @@ export class Chunk {
         y: this.worldY + half,
       });
 
-      // Farm has lost pet goal & friendly animals
       if (landmarkKey === 'farm') {
         this.animals.push({
           name: 'Barnaby Bear',
           emoji: '🐻',
           wantsEmoji: '🍎',
-          x: this.worldX + half - 90,
-          y: this.worldY + half + 60,
+          x: this.worldX + half - 120,
+          y: this.worldY + half + 80,
         });
       } else if (landmarkKey === 'ice_cream_shop') {
         this.animals.push({
           name: 'Bunny Bella',
           emoji: '🐰',
           wantsEmoji: '🍦',
-          x: this.worldX + half + 80,
-          y: this.worldY + half + 50,
+          x: this.worldX + half + 110,
+          y: this.worldY + half + 70,
         });
       } else if (landmarkKey === 'pizza_diner') {
         this.animals.push({
           name: 'Freddy Fox',
           emoji: '🦊',
           wantsEmoji: '🍕',
-          x: this.worldX + half + 80,
-          y: this.worldY + half + 50,
+          x: this.worldX + half + 110,
+          y: this.worldY + half + 70,
+        });
+      } else if (landmarkKey === 'stadium_goals') {
+        // Add soccer goals & ball inside stadium
+        this.collectibles.push({
+          type: 'soccer_goal',
+          x: this.worldX + half + 150,
+          y: this.worldY + half,
+          w: 40,
+          h: 120,
+          respawnX: this.worldX + half,
+          respawnY: this.worldY + half,
+        });
+        this.collectibles.push({
+          type: 'soccer_ball',
+          x: this.worldX + half,
+          y: this.worldY + half,
+          radius: 36,
+          ballType: 'soccer',
         });
       }
     }
 
-    // 2. Generate Road Segments
-    // Main cross roads connecting every chunk seamlessly
-    const roadW = 110;
+    // 2. Wide Road Segments (Wider for big cars!)
+    const roadW = 160;
     const hasHorizontalRoad = true;
     const hasVerticalRoad = (this.cx + this.cy) % 2 === 0 || this.landmarks.length > 0;
 
@@ -163,159 +177,183 @@ export class Chunk {
       });
     }
 
-    // Roundabout / Stunt circle in intersection
     if (hasHorizontalRoad && hasVerticalRoad && this.landmarks.length === 0) {
       this.roads.push({
         type: 'roundabout',
         x: this.worldX + half,
         y: this.worldY + half,
-        radius: 130,
+        radius: 170,
       });
     }
 
-    // 3. Generate Trees, Rocks, Flowers
-    const numProps = 12 + Math.floor(rng() * 10);
+    // 3. Trees & Nature
+    const numProps = 10 + Math.floor(rng() * 8);
     for (let i = 0; i < numProps; i++) {
-      const px = this.worldX + 80 + rng() * (CHUNK_SIZE - 160);
-      const py = this.worldY + 80 + rng() * (CHUNK_SIZE - 160);
+      const px = this.worldX + 100 + rng() * (CHUNK_SIZE - 200);
+      const py = this.worldY + 100 + rng() * (CHUNK_SIZE - 200);
 
-      // Keep trees away from roads
-      if (Math.abs(py - (this.worldY + half)) < roadW * 0.8 && hasHorizontalRoad) continue;
-      if (Math.abs(px - (this.worldX + half)) < roadW * 0.8 && hasVerticalRoad) continue;
+      if (Math.abs(py - (this.worldY + half)) < roadW * 0.85 && hasHorizontalRoad) continue;
+      if (Math.abs(px - (this.worldX + half)) < roadW * 0.85 && hasVerticalRoad) continue;
 
       this.trees.push({
         x: px,
         y: py,
-        size: 26 + rng() * 18,
+        size: 34 + rng() * 22,
         type: this.biome.treeType,
         subType: Math.floor(rng() * 3),
       });
     }
 
-    // 4. Generate Interactive Collectibles, Ramps, Balloons, Stars, Boost Pads
+    // 4. Interactive Collectibles & Toys
     if (this.landmarks.length === 0) {
-      // Speed Boost Pad on road
+      // Speed Boost Pad
       if (hasHorizontalRoad && rng() > 0.4) {
         this.collectibles.push({
           type: 'boost_pad',
-          x: this.worldX + 300 + rng() * (CHUNK_SIZE - 600),
+          x: this.worldX + 350 + rng() * (CHUNK_SIZE - 700),
           y: this.worldY + half,
           angle: 0,
-          radius: 35,
+          radius: 45,
         });
       }
 
-      // Stunt Jump Ramp
-      if (rng() > 0.35) {
-        const rx = this.worldX + 250 + rng() * (CHUNK_SIZE - 500);
-        const ry = this.worldY + (rng() > 0.5 ? half - 220 : half + 220);
+      // Stunt Jump Ramp & Rainbow Rings
+      if (rng() > 0.3) {
+        const rx = this.worldX + 300 + rng() * (CHUNK_SIZE - 600);
+        const ry = this.worldY + (rng() > 0.5 ? half - 260 : half + 260);
         const rAngle = rng() * Math.PI * 2;
         this.collectibles.push({
           type: 'ramp',
           x: rx,
           y: ry,
           angle: rAngle,
-          jumpPower: 1.35,
-          radius: 40,
+          jumpPower: 1.4,
+          radius: 50,
         });
 
-        // Add stars in air after ramp
+        // Floating Rainbow Jump Ring in air
+        this.collectibles.push({
+          type: 'rainbow_ring',
+          x: rx + Math.cos(rAngle) * 160,
+          y: ry + Math.sin(rAngle) * 160,
+          radius: 55,
+        });
+
+        // Star Trail
         for (let s = 1; s <= 4; s++) {
           this.collectibles.push({
             type: 'star',
-            x: rx + Math.cos(rAngle) * (s * 55),
-            y: ry + Math.sin(rAngle) * (s * 55),
-            radius: 24,
+            x: rx + Math.cos(rAngle) * (s * 70),
+            y: ry + Math.sin(rAngle) * (s * 70),
+            radius: 30,
           });
         }
       }
 
-      // Floating Balloons bunches
+      // Interactive Soccer / Beach Balls in the world
+      if (rng() > 0.55) {
+        const isBeach = this.biomeKey === 'beach';
+        this.collectibles.push({
+          type: 'soccer_ball',
+          x: this.worldX + 250 + rng() * (CHUNK_SIZE - 500),
+          y: this.worldY + 250 + rng() * (CHUNK_SIZE - 500),
+          radius: isBeach ? 42 : 36,
+          ballType: isBeach ? 'beach_ball' : 'soccer',
+        });
+      }
+
+      // Star Magnet Power-up
+      if (rng() > 0.65) {
+        this.collectibles.push({
+          type: 'star_magnet',
+          x: this.worldX + 280 + rng() * (CHUNK_SIZE - 560),
+          y: this.worldY + 280 + rng() * (CHUNK_SIZE - 560),
+          radius: 38,
+        });
+      }
+
+      // Floating Balloons
       const numBalloonClusters = 1 + Math.floor(rng() * 2);
       for (let b = 0; b < numBalloonClusters; b++) {
-        const bx = this.worldX + 200 + rng() * (CHUNK_SIZE - 400);
-        const by = this.worldY + 200 + rng() * (CHUNK_SIZE - 400);
+        const bx = this.worldX + 250 + rng() * (CHUNK_SIZE - 500);
+        const by = this.worldY + 250 + rng() * (CHUNK_SIZE - 500);
         const colors = ['#ff007f', '#ffbe0b', '#06d6a0', '#00b4d8', '#8338ec', '#fb5607'];
         for (let k = 0; k < 4; k++) {
           this.collectibles.push({
             type: 'balloon',
-            x: bx + (rng() - 0.5) * 80,
-            y: by + (rng() - 0.5) * 80,
+            x: bx + (rng() - 0.5) * 100,
+            y: by + (rng() - 0.5) * 100,
             color: colors[Math.floor(rng() * colors.length)],
-            radius: 22,
+            radius: 28,
           });
         }
       }
 
       // Bouncy Mushrooms
-      if (rng() > 0.5) {
+      if (rng() > 0.45) {
         this.collectibles.push({
           type: 'bouncy_mushroom',
-          x: this.worldX + 180 + rng() * (CHUNK_SIZE - 360),
-          y: this.worldY + 180 + rng() * (CHUNK_SIZE - 360),
+          x: this.worldX + 220 + rng() * (CHUNK_SIZE - 440),
+          y: this.worldY + 220 + rng() * (CHUNK_SIZE - 440),
           color: this.biome.propColors[Math.floor(rng() * this.biome.propColors.length)],
-          radius: 32,
+          radius: 40,
         });
       }
 
-      // Mud Puddles in meadow / beach
+      // Mud Puddles
       if (rng() > 0.6) {
         this.collectibles.push({
           type: 'mud_puddle',
-          x: this.worldX + 200 + rng() * (CHUNK_SIZE - 400),
-          y: this.worldY + 200 + rng() * (CHUNK_SIZE - 400),
-          radius: 40 + rng() * 20,
+          x: this.worldX + 250 + rng() * (CHUNK_SIZE - 500),
+          y: this.worldY + 250 + rng() * (CHUNK_SIZE - 500),
+          radius: 55 + rng() * 25,
           rotation: rng() * Math.PI,
         });
       }
 
-      // Lost Pet roaming
+      // Lost Pet
       if (rng() > 0.75) {
         const petEmojis = ['🐶', '🐱', '🐣', '🐰', '🐼'];
         this.collectibles.push({
           type: 'lost_pet',
           petEmoji: petEmojis[Math.floor(rng() * petEmojis.length)],
-          x: this.worldX + 250 + rng() * (CHUNK_SIZE - 500),
-          y: this.worldY + 250 + rng() * (CHUNK_SIZE - 500),
-          radius: 30,
+          x: this.worldX + 300 + rng() * (CHUNK_SIZE - 600),
+          y: this.worldY + 300 + rng() * (CHUNK_SIZE - 600),
+          radius: 38,
         });
       }
     }
   }
 
   renderGround(ctx) {
-    // 1. Fill Biome Base Ground
     ctx.fillStyle = this.biome.groundColor;
     ctx.fillRect(this.worldX, this.worldY, CHUNK_SIZE, CHUNK_SIZE);
 
-    // Decorative grass tufts / sand dunes / snow patches
+    // Ground details
     ctx.fillStyle = this.biome.altGroundColor;
     const rng = createRNG(this.seed + 99);
     for (let i = 0; i < 8; i++) {
       const gx = this.worldX + rng() * CHUNK_SIZE;
       const gy = this.worldY + rng() * CHUNK_SIZE;
-      const gr = 30 + rng() * 40;
+      const gr = 40 + rng() * 50;
       ctx.beginPath();
       ctx.arc(gx, gy, gr, 0, Math.PI * 2);
       ctx.fill();
     }
 
-    // 2. Draw Roads
+    // Roads
     for (const road of this.roads) {
       if (road.type === 'horizontal') {
-        // Road Asphalt
         ctx.fillStyle = this.biome.roadColor;
         ctx.fillRect(road.x, road.y, road.w, road.h);
 
-        // Road Curbs
         ctx.fillStyle = '#ffffff';
-        ctx.fillRect(road.x, road.y, road.w, 4);
-        ctx.fillRect(road.x, road.y + road.h - 4, road.w, 4);
+        ctx.fillRect(road.x, road.y, road.w, 6);
+        ctx.fillRect(road.x, road.y + road.h - 6, road.w, 6);
 
-        // Dashed Centerline
         ctx.strokeStyle = this.biome.roadLineColor;
-        ctx.lineWidth = 4;
-        ctx.setLineDash([26, 26]);
+        ctx.lineWidth = 6;
+        ctx.setLineDash([32, 32]);
         ctx.beginPath();
         ctx.moveTo(road.x, road.y + road.h / 2);
         ctx.lineTo(road.x + road.w, road.y + road.h / 2);
@@ -326,12 +364,12 @@ export class Chunk {
         ctx.fillRect(road.x, road.y, road.w, road.h);
 
         ctx.fillStyle = '#ffffff';
-        ctx.fillRect(road.x, road.y, 4, road.h);
-        ctx.fillRect(road.x + road.w - 4, road.y, 4, road.h);
+        ctx.fillRect(road.x, road.y, 6, road.h);
+        ctx.fillRect(road.x + road.w - 6, road.y, 6, road.h);
 
         ctx.strokeStyle = this.biome.roadLineColor;
-        ctx.lineWidth = 4;
-        ctx.setLineDash([26, 26]);
+        ctx.lineWidth = 6;
+        ctx.setLineDash([32, 32]);
         ctx.beginPath();
         ctx.moveTo(road.x + road.w / 2, road.y);
         ctx.lineTo(road.x + road.w / 2, road.y + road.h);
@@ -343,14 +381,12 @@ export class Chunk {
         ctx.arc(road.x, road.y, road.radius, 0, Math.PI * 2);
         ctx.fill();
 
-        // Inner grass island
         ctx.fillStyle = this.biome.groundColor;
         ctx.beginPath();
         ctx.arc(road.x, road.y, road.radius * 0.45, 0, Math.PI * 2);
         ctx.fill();
 
-        // Roundabout flower or fountain in center
-        ctx.font = '28px sans-serif';
+        ctx.font = '36px sans-serif';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         ctx.fillText('⛲', road.x, road.y);
@@ -359,109 +395,98 @@ export class Chunk {
   }
 
   renderProps(ctx, time = 0) {
-    // 1. Draw Trees / Rocks
     for (const tree of this.trees) {
       ctx.save();
       ctx.translate(tree.x, tree.y);
 
-      // Shadow
       ctx.fillStyle = 'rgba(0, 0, 0, 0.15)';
       ctx.beginPath();
-      ctx.ellipse(4, 8, tree.size * 0.7, tree.size * 0.35, 0, 0, Math.PI * 2);
+      ctx.ellipse(6, 12, tree.size * 0.7, tree.size * 0.35, 0, 0, Math.PI * 2);
       ctx.fill();
 
       if (tree.type === 'apple_tree') {
-        // Tree Trunk
         ctx.fillStyle = '#78350f';
-        ctx.fillRect(-5, 0, 10, 18);
+        ctx.fillRect(-7, 0, 14, 24);
 
-        // Foliage
         ctx.fillStyle = '#16a34a';
         ctx.beginPath();
         ctx.arc(0, -tree.size * 0.4, tree.size, 0, Math.PI * 2);
         ctx.fill();
 
-        // Apples
         ctx.fillStyle = '#ef4444';
-        [[-8, -tree.size * 0.5], [6, -tree.size * 0.7], [0, -tree.size * 0.2]].forEach(([ax, ay]) => {
+        [[-10, -tree.size * 0.5], [8, -tree.size * 0.7], [0, -tree.size * 0.2]].forEach(([ax, ay]) => {
           ctx.beginPath();
-          ctx.arc(ax, ay, 4, 0, Math.PI * 2);
+          ctx.arc(ax, ay, 5, 0, Math.PI * 2);
           ctx.fill();
         });
       } else if (tree.type === 'cotton_candy') {
-        // Pink / Blue cotton candy tree
         ctx.fillStyle = '#fde047';
-        ctx.fillRect(-4, 0, 8, 20);
+        ctx.fillRect(-5, 0, 10, 26);
 
         ctx.fillStyle = tree.subType === 0 ? '#f472b6' : (tree.subType === 1 ? '#38bdf8' : '#c084fc');
         ctx.beginPath();
         ctx.arc(0, -tree.size * 0.5, tree.size * 1.1, 0, Math.PI * 2);
         ctx.fill();
       } else if (tree.type === 'palm_tree') {
-        // Palm trunk
         ctx.strokeStyle = '#a16207';
-        ctx.lineWidth = 6;
+        ctx.lineWidth = 8;
         ctx.beginPath();
-        ctx.moveTo(0, 10);
-        ctx.quadraticCurveTo(8, -10, 0, -30);
+        ctx.moveTo(0, 15);
+        ctx.quadraticCurveTo(12, -15, 0, -40);
         ctx.stroke();
 
-        // Palm leaves
         ctx.fillStyle = '#22c55e';
         for (let a = 0; a < 6; a++) {
           ctx.save();
-          ctx.translate(0, -30);
+          ctx.translate(0, -40);
           ctx.rotate((a * Math.PI) / 3);
           ctx.beginPath();
-          ctx.ellipse(14, 0, 16, 5, 0, 0, Math.PI * 2);
+          ctx.ellipse(20, 0, 22, 7, 0, 0, Math.PI * 2);
           ctx.fill();
           ctx.restore();
         }
       } else if (tree.type === 'pine_tree') {
-        // Snow Pine Tree
         ctx.fillStyle = '#5c2c16';
-        ctx.fillRect(-4, 0, 8, 16);
+        ctx.fillRect(-6, 0, 12, 22);
 
         ctx.fillStyle = '#065f46';
         for (let l = 0; l < 3; l++) {
           ctx.beginPath();
-          const yBase = -l * 12;
+          const yBase = -l * 16;
           const w = tree.size * (1.1 - l * 0.25);
-          ctx.moveTo(0, yBase - 18);
+          ctx.moveTo(0, yBase - 24);
           ctx.lineTo(w, yBase);
           ctx.lineTo(-w, yBase);
           ctx.closePath();
           ctx.fill();
         }
 
-        // Snow top
         ctx.fillStyle = '#ffffff';
         ctx.beginPath();
-        ctx.arc(0, -42, 6, 0, Math.PI * 2);
+        ctx.arc(0, -56, 8, 0, Math.PI * 2);
         ctx.fill();
       } else {
-        // Toy Town Blocks
         ctx.fillStyle = tree.subType === 0 ? '#ef4444' : '#3b82f6';
         ctx.beginPath();
-        ctx.roundRect(-tree.size * 0.6, -tree.size * 0.6, tree.size * 1.2, tree.size * 1.2, 6);
+        ctx.roundRect(-tree.size * 0.6, -tree.size * 0.6, tree.size * 1.2, tree.size * 1.2, 8);
         ctx.fill();
       }
 
       ctx.restore();
     }
 
-    // 2. Draw Special Landmarks
     for (const landmark of this.landmarks) {
       LandmarkRenderer.drawLandmark(ctx, landmark, time);
     }
   }
 }
 
-// Special Landmark coordinate lookup
 export function getSpecialLandmark(cx, cy) {
   if (cx === 0 && cy === 0) return 'farm';
   if (cx === 1 && cy === 0) return 'ice_cream_shop';
   if (cx === 0 && cy === 1) return 'stunt_arena';
+  if (cx === -1 && cy === 0) return 'stadium_goals'; // Soccer Goal Stadium!
+  if (cx === 0 && cy === -1) return 'car_wash_station'; // Bubble Car Wash!
   if (cx === 2 && cy === -1) return 'lighthouse';
   if (cx === -1 && cy === 2) return 'dino_park';
   if (cx === -2 && cy === -1) return 'pizza_diner';

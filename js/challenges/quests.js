@@ -24,6 +24,15 @@ export class QuestManager {
         type: 'balloon_popped',
       },
       {
+        id: 'soccer',
+        icon: '⚽',
+        title: 'Soccer Goal Rush!',
+        desc: 'Kick a soccer ball into the goal net at Stadium (-1600, 0)!',
+        targetCount: 1,
+        targetPos: { x: -1600 + 800 + 150, y: 800 },
+        type: 'goal_scored',
+      },
+      {
         id: 'stars',
         icon: '⭐',
         title: 'Star Catcher!',
@@ -32,14 +41,39 @@ export class QuestManager {
         type: 'star_collected',
       },
       {
+        id: 'car_wash',
+        icon: '🫧',
+        title: 'Bubble Car Wash!',
+        desc: 'Drive into Bubble Sparkle Car Wash at (0, -1600)!',
+        targetCount: 1,
+        targetPos: { x: 800, y: -1600 + 800 },
+        type: 'car_wash_visited',
+      },
+      {
+        id: 'rainbow_ring',
+        icon: '🌈',
+        title: 'Sky Acrobat!',
+        desc: 'Launch off a ramp and fly through a floating rainbow ring!',
+        targetCount: 1,
+        type: 'ring_passed',
+      },
+      {
         id: 'ice_cream',
         icon: '🍦',
         title: 'Ice Cream Delivery!',
-        desc: 'Deliver sweet scoops to Bunny Bella at (1400, 0)!',
+        desc: 'Deliver sweet scoops to Bunny Bella at (1600, 0)!',
         targetCount: 1,
-        targetPos: { x: 1400 + 700 + 80, y: 700 + 50 }, // Rainbow Scoops chunk (1,0)
+        targetPos: { x: 1600 + 800 + 110, y: 800 + 70 },
         treat: { name: 'Ice Cream', icon: '🍦' },
         type: 'delivery',
+      },
+      {
+        id: 'paint_fun',
+        icon: '🎨',
+        title: 'Rainbow Tire Artist!',
+        desc: 'Turn on Paint Mode and draw colorful tracks!',
+        targetCount: 1,
+        type: 'paint_drawn',
       },
       {
         id: 'stunt',
@@ -53,9 +87,9 @@ export class QuestManager {
         id: 'pizza',
         icon: '🍕',
         title: 'Pizza Express!',
-        desc: 'Deliver fresh pizza to Freddy Fox at (-2800, -1400)!',
+        desc: 'Deliver fresh pizza to Freddy Fox at (-3200, -1600)!',
         targetCount: 1,
-        targetPos: { x: -2800 + 700 + 80, y: -1400 + 700 + 50 }, // Pizza Diner chunk (-2,-1)
+        targetPos: { x: -3200 + 800 + 110, y: -1600 + 800 + 70 },
         treat: { name: 'Pizza', icon: '🍕' },
         type: 'delivery',
       },
@@ -65,7 +99,7 @@ export class QuestManager {
         title: 'Pet Rescue!',
         desc: 'Find a lost pet and drive them safely to Sunny Valley Farm (0,0)!',
         targetCount: 1,
-        targetPos: { x: 700, y: 700 }, // Farm chunk (0,0)
+        targetPos: { x: 800, y: 800 },
         type: 'pet_to_farm',
       },
     ];
@@ -84,7 +118,6 @@ export class QuestManager {
     this.targetProgress = q.targetCount || 1;
     this.targetLocation = q.targetPos || null;
 
-    // If delivery quest, automatically load treat onto car
     const treatPill = document.getElementById('treat-pill');
     const treatIcon = document.getElementById('treat-icon');
     const treatLabel = document.getElementById('treat-label');
@@ -110,6 +143,28 @@ export class QuestManager {
         this.rewards.unlock('balloon_pop_10');
       }
       this.checkCompletion(car);
+    } else if (eventType === 'goal_scored') {
+      this.rewards.unlock('soccer_goal');
+      if (q.id === 'soccer') {
+        this.currentProgress = 1;
+        this.checkCompletion(car);
+      }
+    } else if (eventType === 'ring_passed') {
+      this.rewards.unlock('rainbow_ring_flyer');
+      if (q.id === 'rainbow_ring') {
+        this.currentProgress = 1;
+        this.checkCompletion(car);
+      }
+    } else if (eventType === 'car_washed') {
+      this.rewards.unlock('car_wash_clean');
+      if (q.id === 'car_wash') {
+        this.currentProgress = 1;
+        this.checkCompletion(car);
+      }
+    } else if (q.id === 'paint_fun' && car.isPainting) {
+      this.currentProgress = 1;
+      this.rewards.unlock('paint_artist');
+      this.checkCompletion(car);
     } else if (q.id === 'stars' && eventType === 'star_collected') {
       this.currentProgress++;
       this.rewards.addStars(1);
@@ -126,8 +181,7 @@ export class QuestManager {
       this.rewards.unlock('pizza_delivery');
       this.checkCompletion(car);
     } else if (eventType === 'near_animal' && eventData.name === 'Barnaby Bear' && car.carriedPet) {
-      // Delivered lost pet to farm!
-      this.particles.addConfetti(car.x, car.y, 35);
+      this.particles.addConfetti(car.x, car.y, 45);
       sounds.playAnimalCheer();
       this.rewards.unlock('pet_rescue');
       car.carriedPet = null;
@@ -136,7 +190,6 @@ export class QuestManager {
         this.checkCompletion(car);
       }
     } else if (eventType === 'star_collected') {
-      // Regular star collected outside quest
       this.rewards.addStars(1);
     } else if (eventType === 'mushroom_bounced') {
       this.rewards.unlock('mushroom_bounce');
@@ -153,16 +206,14 @@ export class QuestManager {
 
   completeQuest(car) {
     sounds.playVictory();
+    this.particles.addFireworks(car.x, car.y, 60);
     this.particles.addConfetti(car.x, car.y, 60);
 
-    // Award bonus stars
-    const bonus = 25;
+    const bonus = 30;
     this.rewards.addStars(bonus);
 
-    // Show celebration banner
     this.showCelebrationBanner('QUEST COMPLETE! 🌟', `+${bonus} Bonus Stars!`);
 
-    // Advance to next quest after a brief moment
     setTimeout(() => {
       this.initQuest(this.activeQuestIndex + 1);
     }, 2500);
@@ -180,7 +231,7 @@ export class QuestManager {
 
     setTimeout(() => {
       banner.classList.remove('show');
-    }, 2200);
+    }, 2400);
   }
 
   updateCompass(car, collectibles) {
@@ -193,15 +244,13 @@ export class QuestManager {
     let targetY = 0;
     let hasTarget = false;
 
-    // 1. If active quest has fixed destination
     if (this.targetLocation) {
       targetX = this.targetLocation.x;
       targetY = this.targetLocation.y;
       hasTarget = true;
     } else {
-      // Find nearest item matching quest type
       const q = this.currentQuest;
-      const targetType = q.id === 'balloons' ? 'balloon' : (q.id === 'stars' ? 'star' : 'ramp');
+      const targetType = q.id === 'balloons' ? 'balloon' : (q.id === 'stars' ? 'star' : (q.id === 'rainbow_ring' ? 'rainbow_ring' : 'ramp'));
       let nearestDist = Infinity;
 
       for (const item of collectibles.items) {
@@ -227,7 +276,7 @@ export class QuestManager {
       arrowEl.style.transform = `rotate(${angle + Math.PI / 2}rad)`;
       distEl.textContent = `${dist}m`;
     } else {
-      compassEl.style.opacity = '0.5';
+      compassEl.style.opacity = '0.6';
       distEl.textContent = 'Explore!';
     }
   }

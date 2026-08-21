@@ -7,7 +7,11 @@ export const STICKERS_DATA = [
   { id: 'balloon_pop_10', name: 'Balloon Popper', desc: 'Popped 10 colorful balloons', emoji: '🎈' },
   { id: 'star_collector_25', name: 'Star Catcher', desc: 'Collected 25 glowing stars', emoji: '⭐' },
   { id: 'stunt_spin', name: 'Stunt Master', desc: 'Landed a 360° mid-air spin', emoji: '🚀' },
-  { id: 'ice_cream_delivery', name: 'Ice Cream Chef', desc: 'Delivered sweet treats', emoji: '🍦' },
+  { id: 'soccer_goal', name: 'Soccer Champion', desc: 'Scored a goal in the soccer net', emoji: '⚽' },
+  { id: 'car_wash_clean', name: 'Squeaky Clean', desc: 'Washed your ride in the car wash', emoji: '🫧' },
+  { id: 'rainbow_ring_flyer', name: 'Sky Acrobat', desc: 'Jumped through a rainbow ring', emoji: '🌈' },
+  { id: 'paint_artist', name: 'Tire Artist', desc: 'Painted colorful tracks on roads', emoji: '🎨' },
+  { id: 'ice_cream_delivery', name: 'Ice Cream Chef', desc: 'Delivered sweet scoops', emoji: '🍦' },
   { id: 'pizza_delivery', name: 'Pizza Driver', desc: 'Delivered a hot pizza', emoji: '🍕' },
   { id: 'pet_rescue', name: 'Animal Hero', desc: 'Rescued a lost cute pet', emoji: '🐶' },
   { id: 'speed_turbo', name: 'Speedy Champion', desc: 'Blazed past 80 km/h with turbo', emoji: '⚡' },
@@ -41,7 +45,6 @@ export class RewardsManager {
         }
       }
 
-      // Unlock initial badge
       this.unlock('first_drive');
     } catch (e) {
       console.warn('LocalStorage error', e);

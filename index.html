@@ -29,11 +29,15 @@
           <span class="icon" id="treat-icon">🍦</span>
           <span id="treat-label">Delivering!</span>
         </div>
+        <button class="hud-btn btn-paint" id="btn-toggle-paint" title="Toggle Rainbow Paint Trails">
+          <span id="paint-icon">🎨</span>
+          <span id="paint-label">Paint: OFF</span>
+        </button>
       </div>
 
       <!-- Center: Active Quest / Goal Banner & Compass -->
       <div class="hud-group-center">
-        <div class="quest-banner" id="quest-banner" title="Click for new challenge!">
+        <div class="quest-banner" id="quest-banner" title="Click for next fun challenge!">
           <div class="quest-icon-bubble" id="quest-icon">🎈</div>
           <div class="quest-info">
             <span class="quest-title" id="quest-title">Pop the Balloons!</span>
@@ -81,20 +85,21 @@
     <!-- Center Stunt Alert Callout -->
     <div class="stunt-banner" id="stunt-banner">
       <div id="stunt-title">AWESOME JUMP! 🚀</div>
-      <div id="stunt-sub" style="font-size: 1.1rem; margin-top: 4px; color: #ffeb3b;">+25 Stars</div>
+      <div id="stunt-sub" style="font-size: 1.15rem; margin-top: 4px; color: #ffeb3b;">+25 Stars</div>
     </div>
 
     <!-- Desktop Key Hints -->
     <div class="desktop-controls-hint">
       <span><span class="key-badge">W</span> <span class="key-badge">A</span> <span class="key-badge">S</span> <span class="key-badge">D</span> / <span class="key-badge">↑←↓→</span> Drive</span>
-      <span><span class="key-badge">SPACE</span> Honk & Jump</span>
+      <span><span class="key-badge">SPACE</span> Honk & Bunny Hop</span>
       <span><span class="key-badge">SHIFT</span> Turbo Boost</span>
+      <span><span class="key-badge">P</span> Rainbow Paint Mode</span>
       <span><span class="key-badge">R</span> Flip Upright</span>
     </div>
 
     <!-- Mobile Touch Controls Overlay -->
     <div class="touch-controls-container" id="touch-controls">
-      <!-- Left side: Steering Left / Right & Horn -->
+      <!-- Left side: Steering Left / Right, Paint & Horn -->
       <div class="touch-cluster-left">
         <button class="touch-btn btn-steer-left" id="btn-touch-left" aria-label="Steer Left">
           <span>◀</span>
@@ -102,9 +107,13 @@
         <button class="touch-btn btn-steer-right" id="btn-touch-right" aria-label="Steer Right">
           <span>▶</span>
         </button>
-        <button class="touch-btn btn-horn" id="btn-touch-horn" aria-label="Honk Horn">
+        <button class="touch-btn btn-horn" id="btn-touch-horn" aria-label="Honk Horn and Hop">
           <span>📢</span>
-          <span class="touch-subtext">HONK!</span>
+          <span class="touch-subtext">HOP!</span>
+        </button>
+        <button class="touch-btn btn-paint-touch" id="btn-touch-paint" aria-label="Toggle Rainbow Paint">
+          <span>🎨</span>
+          <span class="touch-subtext">PAINT</span>
         </button>
       </div>
 
@@ -135,7 +144,7 @@
 
         <!-- Vehicle 3D/Vector Live Preview -->
         <div class="garage-preview-box">
-          <canvas id="garagePreviewCanvas" class="preview-canvas" width="280" height="160"></canvas>
+          <canvas id="garagePreviewCanvas" class="preview-canvas" width="320" height="180"></canvas>
         </div>
 
         <!-- Pick Vehicle Type -->

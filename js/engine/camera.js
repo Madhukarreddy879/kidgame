@@ -1,5 +1,5 @@
 /**
- * Smooth Follow Camera with Speed-based Dynamic Zoom and Screen Shake
+ * Smooth Follow Camera with Dynamic Framing for Large Vehicles and Stunt Shakes
  */
 
 export class Camera {
@@ -10,10 +10,10 @@ export class Camera {
     this.targetX = 0;
     this.targetY = 0;
     
-    this.zoom = 1.0;
-    this.targetZoom = 1.0;
-    this.minZoom = 0.75;
-    this.maxZoom = 1.15;
+    this.zoom = 0.9;
+    this.targetZoom = 0.9;
+    this.minZoom = 0.65;
+    this.maxZoom = 0.95;
 
     this.shakeIntensity = 0;
     this.shakeDecay = 0.92;
@@ -24,25 +24,21 @@ export class Camera {
   update(target, dt = 1/60) {
     if (!target) return;
 
-    // Lookahead: camera looks slightly ahead in the direction car is traveling
     const speed = Math.hypot(target.vx || 0, target.vy || 0);
-    const lookaheadDist = Math.min(speed * 0.45, 140);
+    const lookaheadDist = Math.min(speed * 0.42, 170);
     const angle = target.angle || 0;
 
     this.targetX = target.x + Math.cos(angle) * lookaheadDist;
     this.targetY = target.y + Math.sin(angle) * lookaheadDist;
 
-    // Smooth Lerp tracking
     const lerpSpeed = 0.08;
     this.x += (this.targetX - this.x) * lerpSpeed;
     this.y += (this.targetY - this.y) * lerpSpeed;
 
-    // Dynamic Zoom: zoom out smoothly at higher speeds
-    const speedRatio = Math.min(speed / 600, 1.0);
+    const speedRatio = Math.min(speed / 650, 1.0);
     this.targetZoom = this.maxZoom - speedRatio * (this.maxZoom - this.minZoom);
     this.zoom += (this.targetZoom - this.zoom) * 0.04;
 
-    // Screen Shake
     if (this.shakeIntensity > 0.05) {
       this.shakeOffsetX = (Math.random() * 2 - 1) * this.shakeIntensity;
       this.shakeOffsetY = (Math.random() * 2 - 1) * this.shakeIntensity;
@@ -54,8 +50,8 @@ export class Camera {
     }
   }
 
-  shake(amount = 12) {
-    this.shakeIntensity = Math.min(this.shakeIntensity + amount, 30);
+  shake(amount = 14) {
+    this.shakeIntensity = Math.min(this.shakeIntensity + amount, 32);
   }
 
   applyTransform(ctx) {
@@ -72,8 +68,7 @@ export class Camera {
     ctx.restore();
   }
 
-  // Get viewport bounding box in world coordinates for chunk culling
-  getViewportBounds(padding = 100) {
+  getViewportBounds(padding = 120) {
     const halfW = (this.canvas.width / (2 * this.zoom)) + padding;
     const halfH = (this.canvas.height / (2 * this.zoom)) + padding;
     return {
