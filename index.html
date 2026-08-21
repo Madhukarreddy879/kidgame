@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#58b368">
+  <meta name="description" content="Kids Infinite Car Adventure - Fun, colorful, open-world car exploration game for kids!">
+  <title>Kids Infinite Car Adventure 🚗⭐</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="game-container">
+    <!-- Main Render Canvas -->
+    <canvas id="gameCanvas"></canvas>
+    <canvas id="confetti-canvas"></canvas>
+
+    <!-- Top HUD Overlay -->
+    <header class="hud-top">
+      <!-- Left: Stars Collected & Speed -->
+      <div class="hud-group-left">
+        <div class="hud-pill" id="star-pill" title="Collected Stars">
+          <span class="icon">⭐</span>
+          <span id="star-count">0</span>
+        </div>
+        <div class="hud-pill" id="treat-pill" style="display: none;" title="Current Delivery Item">
+          <span class="icon" id="treat-icon">🍦</span>
+          <span id="treat-label">Delivering!</span>
+        </div>
+      </div>
+
+      <!-- Center: Active Quest / Goal Banner & Compass -->
+      <div class="hud-group-center">
+        <div class="quest-banner" id="quest-banner" title="Click for new challenge!">
+          <div class="quest-icon-bubble" id="quest-icon">🎈</div>
+          <div class="quest-info">
+            <span class="quest-title" id="quest-title">Pop the Balloons!</span>
+            <span class="quest-desc" id="quest-desc">Drive through 5 colorful balloons!</span>
+            <div class="quest-progress-bar">
+              <div class="quest-progress-fill" id="quest-progress-fill"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: Buttons for Garage, Sticker Book, Audio & Day/Night -->
+      <div class="hud-group-right">
+        <button class="hud-btn btn-garage" id="btn-open-garage" title="Car Garage & Paints">
+          <span>🚗</span>
+          <span>Garage</span>
+        </button>
+        <button class="hud-btn btn-stickers" id="btn-open-stickers" title="Trophy & Sticker Book">
+          <span>🏆</span>
+          <span>Stickers</span>
+        </button>
+        <button class="hud-btn btn-camera" id="btn-toggle-time" title="Toggle Day / Sunset / Night">
+          <span id="time-icon">☀️</span>
+        </button>
+        <button class="hud-btn btn-audio" id="btn-toggle-audio" title="Mute / Unmute Sound">
+          <span id="audio-icon">🔊</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Floating Compass Arrow pointing to nearest quest destination -->
+    <div class="quest-compass" id="quest-compass">
+      <span class="compass-arrow" id="compass-arrow">🧭</span>
+      <span class="compass-dist" id="compass-dist">50m</span>
+    </div>
+
+    <!-- Bottom Left: Speedometer -->
+    <div class="hud-bottom-left">
+      <div class="speed-gauge">
+        <span class="speed-num" id="speed-num">0</span>
+        <span class="speed-unit">KM/H</span>
+      </div>
+    </div>
+
+    <!-- Center Stunt Alert Callout -->
+    <div class="stunt-banner" id="stunt-banner">
+      <div id="stunt-title">AWESOME JUMP! 🚀</div>
+      <div id="stunt-sub" style="font-size: 1.1rem; margin-top: 4px; color: #ffeb3b;">+25 Stars</div>
+    </div>
+
+    <!-- Desktop Key Hints -->
+    <div class="desktop-controls-hint">
+      <span><span class="key-badge">W</span> <span class="key-badge">A</span> <span class="key-badge">S</span> <span class="key-badge">D</span> / <span class="key-badge">↑←↓→</span> Drive</span>
+      <span><span class="key-badge">SPACE</span> Honk & Jump</span>
+      <span><span class="key-badge">SHIFT</span> Turbo Boost</span>
+      <span><span class="key-badge">R</span> Flip Upright</span>
+    </div>
+
+    <!-- Mobile Touch Controls Overlay -->
+    <div class="touch-controls-container" id="touch-controls">
+      <!-- Left side: Steering Left / Right & Horn -->
+      <div class="touch-cluster-left">
+        <button class="touch-btn btn-steer-left" id="btn-touch-left" aria-label="Steer Left">
+          <span>◀</span>
+        </button>
+        <button class="touch-btn btn-steer-right" id="btn-touch-right" aria-label="Steer Right">
+          <span>▶</span>
+        </button>
+        <button class="touch-btn btn-horn" id="btn-touch-horn" aria-label="Honk Horn">
+          <span>📢</span>
+          <span class="touch-subtext">HONK!</span>
+        </button>
+      </div>
+
+      <!-- Right side: Turbo Boost, Reverse/Brake, Gas -->
+      <div class="touch-cluster-right">
+        <button class="touch-btn btn-boost" id="btn-touch-boost" aria-label="Turbo Boost">
+          <span>⚡</span>
+          <span class="touch-subtext">BOOST</span>
+        </button>
+        <button class="touch-btn btn-brake" id="btn-touch-brake" aria-label="Brake or Reverse">
+          <span>🛑</span>
+          <span class="touch-subtext">BRAKE</span>
+        </button>
+        <button class="touch-btn btn-gas" id="btn-touch-gas" aria-label="Drive Forward">
+          <span>🚀</span>
+          <span class="touch-subtext">GAS</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Garage / Vehicle Customizer Modal -->
+    <div class="modal-overlay" id="modal-garage">
+      <div class="modal-card">
+        <div class="modal-header">
+          <h2 class="modal-title"><span>🚗</span> Kids Garage</h2>
+          <button class="modal-close-btn" id="btn-close-garage" aria-label="Close Garage">✕</button>
+        </div>
+
+        <!-- Vehicle 3D/Vector Live Preview -->
+        <div class="garage-preview-box">
+          <canvas id="garagePreviewCanvas" class="preview-canvas" width="280" height="160"></canvas>
+        </div>
+
+        <!-- Pick Vehicle Type -->
+        <div class="customizer-section">
+          <div class="customizer-section-title"><span>🚙</span> Choose Your Ride</div>
+          <div class="car-grid" id="car-type-selector">
+            <!-- Populated via JS -->
+          </div>
+        </div>
+
+        <!-- Pick Paint Color -->
+        <div class="customizer-section">
+          <div class="customizer-section-title"><span>🎨</span> Paint Color</div>
+          <div class="color-palette" id="car-color-selector">
+            <!-- Populated via JS -->
+          </div>
+        </div>
+
+        <!-- Pick Roof Topper / Accessory -->
+        <div class="customizer-section">
+          <div class="customizer-section-title"><span>👑</span> Roof Accessory</div>
+          <div class="topper-grid" id="car-topper-selector">
+            <!-- Populated via JS -->
+          </div>
+        </div>
+
+        <!-- Pick Funny Horn Sound -->
+        <div class="customizer-section">
+          <div class="customizer-section-title"><span>🎺</span> Funny Horn Sound</div>
+          <div class="horn-grid" id="car-horn-selector">
+            <!-- Populated via JS -->
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Sticker Book & Trophy Modal -->
+    <div class="modal-overlay" id="modal-stickers">
+      <div class="modal-card">
+        <div class="modal-header">
+          <h2 class="modal-title"><span>🏆</span> Sticker Book & Badges</h2>
+          <button class="modal-close-btn" id="btn-close-stickers" aria-label="Close Sticker Book">✕</button>
+        </div>
+
+        <p style="color: #64748b; font-weight: 700;">Complete fun quests around the world to unlock shiny stickers!</p>
+
+        <div class="stickers-grid" id="stickers-grid">
+          <!-- Populated via JS -->
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Game Scripts (ES Modules) -->
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,771 @@
+/* ==========================================================================
+   Kids Infinite Car Adventure - Cheerful Modern Styling
+   ========================================================================== */
+
+:root {
+  --primary: #ff477e;
+  --primary-dark: #d6225b;
+  --secondary: #ffbe0b;
+  --accent-blue: #00b4d8;
+  --accent-green: #06d6a0;
+  --accent-purple: #8338ec;
+  --accent-orange: #fb5607;
+  
+  --bg-hud: rgba(255, 255, 255, 0.88);
+  --bg-hud-dark: rgba(20, 24, 38, 0.85);
+  --text-dark: #2b2d42;
+  --text-light: #ffffff;
+  --shadow-pop: 0 8px 0 rgba(0, 0, 0, 0.15), 0 12px 24px rgba(0, 0, 0, 0.12);
+  --shadow-sm: 0 4px 0 rgba(0, 0, 0, 0.12), 0 6px 12px rgba(0, 0, 0, 0.08);
+  
+  --font-game: 'Fredoka', 'Nunito', 'Segoe UI', system-ui, -apple-system, sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+html, body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #70c1b3;
+  font-family: var(--font-game);
+  color: var(--text-dark);
+  touch-action: none;
+}
+
+#game-container {
+  position: relative;
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background-color: #58b368;
+}
+
+#gameCanvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  z-index: 1;
+}
+
+/* ==========================================================================
+   Top HUD Bar (Stars, Speed, Minimap, Menu Buttons)
+   ========================================================================== */
+
+.hud-top {
+  position: absolute;
+  top: 16px;
+  left: 16px;
+  right: 16px;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  z-index: 10;
+  pointer-events: none;
+}
+
+.hud-group-left, .hud-group-right, .hud-group-center {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  pointer-events: auto;
+}
+
+.hud-pill {
+  background: var(--bg-hud);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 3px solid #fff;
+  border-radius: 999px;
+  padding: 8px 18px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  box-shadow: var(--shadow-sm);
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: var(--text-dark);
+  transition: transform 0.15s ease;
+}
+
+.hud-pill.highlight {
+  animation: bouncePop 0.4s ease;
+}
+
+.hud-pill .icon {
+  font-size: 1.4rem;
+  filter: drop-shadow(0 2px 4px rgba(0,0,0,0.15));
+}
+
+.hud-pill .label {
+  font-size: 0.85rem;
+  color: #6c757d;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.hud-btn {
+  background: linear-gradient(180deg, #ffffff 0%, #f1f3f5 100%);
+  border: 3px solid #ffffff;
+  border-radius: 999px;
+  padding: 8px 16px;
+  cursor: pointer;
+  box-shadow: var(--shadow-sm);
+  font-family: var(--font-game);
+  font-size: 1.05rem;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--text-dark);
+  transition: all 0.12s cubic-bezier(0.34, 1.56, 0.64, 1);
+  outline: none;
+}
+
+.hud-btn:hover {
+  transform: translateY(-2px) scale(1.04);
+}
+
+.hud-btn:active {
+  transform: translateY(2px) scale(0.96);
+  box-shadow: 0 2px 0 rgba(0,0,0,0.1);
+}
+
+.hud-btn.btn-garage {
+  background: linear-gradient(180deg, #ff9f1c 0%, #f77f00 100%);
+  color: #fff;
+  text-shadow: 0 2px 0 rgba(0,0,0,0.2);
+}
+
+.hud-btn.btn-stickers {
+  background: linear-gradient(180deg, #4cc9f0 0%, #4361ee 100%);
+  color: #fff;
+  text-shadow: 0 2px 0 rgba(0,0,0,0.2);
+}
+
+.hud-btn.btn-audio, .hud-btn.btn-camera {
+  padding: 8px 12px;
+  font-size: 1.25rem;
+}
+
+/* ==========================================================================
+   Quest / Compass Banner
+   ========================================================================== */
+
+.hud-group-center {
+  flex-direction: column;
+  align-items: center;
+}
+
+.quest-banner {
+  background: var(--bg-hud);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 3.5px solid #fff;
+  border-radius: 24px;
+  padding: 10px 22px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  box-shadow: var(--shadow-pop);
+  cursor: pointer;
+  transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+  max-width: 420px;
+}
+
+.quest-banner:hover {
+  transform: scale(1.03);
+}
+
+.quest-icon-bubble {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--secondary), var(--accent-orange));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.6rem;
+  border: 2px solid #fff;
+  box-shadow: 0 4px 8px rgba(251, 86, 7, 0.35);
+  flex-shrink: 0;
+  animation: pulseWobble 2s infinite ease-in-out;
+}
+
+.quest-info {
+  display: flex;
+  flex-direction: column;
+  text-align: left;
+}
+
+.quest-title {
+  font-size: 0.95rem;
+  font-weight: 900;
+  color: var(--primary-dark);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.quest-desc {
+  font-size: 1rem;
+  font-weight: 800;
+  color: var(--text-dark);
+  line-height: 1.2;
+}
+
+.quest-progress-bar {
+  width: 100%;
+  height: 8px;
+  background: #e9ecef;
+  border-radius: 4px;
+  margin-top: 5px;
+  overflow: hidden;
+  border: 1px solid rgba(0,0,0,0.06);
+}
+
+.quest-progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #06d6a0, #00b4d8);
+  width: 0%;
+  border-radius: 4px;
+  transition: width 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* Floating Quest Compass Arrow */
+.quest-compass {
+  position: absolute;
+  top: 92px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(255, 255, 255, 0.92);
+  border: 3px solid #ffbe0b;
+  border-radius: 999px;
+  padding: 6px 14px;
+  box-shadow: 0 6px 16px rgba(0,0,0,0.15);
+  pointer-events: none;
+  z-index: 10;
+  transition: opacity 0.3s ease, transform 0.2s ease;
+}
+
+.compass-arrow {
+  font-size: 1.4rem;
+  color: #ff0054;
+  display: inline-block;
+  transform-origin: center center;
+  transition: transform 0.1s linear;
+}
+
+.compass-dist {
+  font-size: 0.95rem;
+  font-weight: 900;
+  color: #333;
+}
+
+/* ==========================================================================
+   Speedometer & Stunt Notification Overlays
+   ========================================================================== */
+
+.hud-bottom-left {
+  position: absolute;
+  bottom: 24px;
+  left: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  z-index: 10;
+  pointer-events: none;
+}
+
+.speed-gauge {
+  background: var(--bg-hud);
+  backdrop-filter: blur(8px);
+  border: 3px solid #fff;
+  border-radius: 20px;
+  padding: 10px 18px;
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  pointer-events: auto;
+}
+
+.speed-num {
+  font-size: 2.2rem;
+  font-weight: 900;
+  color: var(--primary-dark);
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+.speed-unit {
+  font-size: 0.9rem;
+  font-weight: 800;
+  color: #6c757d;
+}
+
+.stunt-banner {
+  position: absolute;
+  top: 35%;
+  left: 50%;
+  transform: translate(-50%, -50%) scale(0.5);
+  background: linear-gradient(135deg, #ff007f, #7928ca);
+  color: #fff;
+  border: 4px solid #fff;
+  border-radius: 30px;
+  padding: 16px 36px;
+  box-shadow: 0 12px 30px rgba(121, 40, 202, 0.4);
+  font-size: 1.8rem;
+  font-weight: 900;
+  text-align: center;
+  text-shadow: 0 3px 0 rgba(0,0,0,0.3);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 25;
+  transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.stunt-banner.show {
+  opacity: 1;
+  transform: translate(-50%, -50%) scale(1);
+}
+
+/* ==========================================================================
+   Mobile Touch Controls Overlay
+   ========================================================================== */
+
+.touch-controls-container {
+  position: absolute;
+  bottom: 20px;
+  left: 0;
+  right: 0;
+  padding: 0 24px;
+  display: none;
+  justify-content: space-between;
+  align-items: flex-end;
+  z-index: 15;
+  pointer-events: none;
+}
+
+@media (hover: none) and (pointer: coarse), (max-width: 1024px) {
+  .touch-controls-container {
+    display: flex;
+  }
+}
+
+.touch-cluster-left, .touch-cluster-right {
+  display: flex;
+  gap: 16px;
+  align-items: flex-end;
+  pointer-events: auto;
+}
+
+.touch-btn {
+  background: rgba(255, 255, 255, 0.85);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 4px solid #ffffff;
+  border-radius: 50%;
+  width: 72px;
+  height: 72px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.2);
+  font-size: 1.8rem;
+  font-weight: 900;
+  color: var(--text-dark);
+  touch-action: none;
+  cursor: pointer;
+  transition: transform 0.08s ease, background 0.08s ease;
+}
+
+.touch-btn:active, .touch-btn.active {
+  transform: scale(0.9);
+  background: rgba(255, 255, 255, 1);
+  box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+}
+
+.touch-btn.btn-gas {
+  background: linear-gradient(180deg, #52b788 0%, #2d6a4f 100%);
+  color: #fff;
+  width: 82px;
+  height: 82px;
+  font-size: 2rem;
+  border-color: #95d5b2;
+}
+
+.touch-btn.btn-brake {
+  background: linear-gradient(180deg, #e63946 0%, #9d0208 100%);
+  color: #fff;
+  width: 72px;
+  height: 72px;
+  font-size: 1.6rem;
+  border-color: #ffb4a2;
+}
+
+.touch-btn.btn-steer-left, .touch-btn.btn-steer-right {
+  background: linear-gradient(180deg, #ffffff 0%, #dee2e6 100%);
+  width: 76px;
+  height: 76px;
+  font-size: 2rem;
+  color: #1d3557;
+}
+
+.touch-btn.btn-horn {
+  background: linear-gradient(180deg, #ffb703 0%, #fb8500 100%);
+  color: #fff;
+  width: 64px;
+  height: 64px;
+  font-size: 1.5rem;
+  border-color: #ffe6a7;
+}
+
+.touch-btn.btn-boost {
+  background: linear-gradient(180deg, #7209b7 0%, #3a0ca3 100%);
+  color: #fff;
+  width: 64px;
+  height: 64px;
+  font-size: 1.5rem;
+  border-color: #b5179e;
+}
+
+.touch-btn .touch-subtext {
+  font-size: 0.65rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  margin-top: -2px;
+}
+
+/* ==========================================================================
+   Modals & Overlays (Garage, Sticker Book, Victory)
+   ========================================================================== */
+
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(15, 23, 42, 0.65);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s ease;
+}
+
+.modal-overlay.active {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.modal-card {
+  background: #ffffff;
+  border: 5px solid #fff;
+  border-radius: 36px;
+  width: 100%;
+  max-width: 680px;
+  max-height: 90vh;
+  overflow-y: auto;
+  padding: 28px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  transform: translateY(20px) scale(0.95);
+  transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.modal-overlay.active .modal-card {
+  transform: translateY(0) scale(1);
+}
+
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 3px solid #f1f3f5;
+  padding-bottom: 14px;
+}
+
+.modal-title {
+  font-size: 1.8rem;
+  font-weight: 900;
+  color: var(--primary-dark);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.modal-close-btn {
+  background: #f1f3f5;
+  border: none;
+  border-radius: 50%;
+  width: 44px;
+  height: 44px;
+  font-size: 1.5rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 900;
+  color: #495057;
+  transition: all 0.15s ease;
+}
+
+.modal-close-btn:hover {
+  background: #ff477e;
+  color: #fff;
+  transform: rotate(90deg) scale(1.1);
+}
+
+/* Garage UI Elements */
+.garage-preview-box {
+  width: 100%;
+  height: 180px;
+  background: radial-gradient(circle, #e0f2fe 0%, #bae6fd 100%);
+  border-radius: 24px;
+  border: 3px dashed #38bdf8;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  overflow: hidden;
+}
+
+.preview-canvas {
+  width: 280px;
+  height: 160px;
+}
+
+.customizer-section-title {
+  font-size: 1.1rem;
+  font-weight: 900;
+  color: #334155;
+  margin-bottom: 10px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.car-grid, .topper-grid, .color-palette, .horn-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(90px, 1fr));
+  gap: 12px;
+}
+
+.garage-option-card {
+  background: #f8fafc;
+  border: 3px solid #e2e8f0;
+  border-radius: 20px;
+  padding: 12px 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  transition: all 0.15s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.garage-option-card:hover {
+  transform: translateY(-4px);
+  border-color: #38bdf8;
+  background: #f0f9ff;
+}
+
+.garage-option-card.selected {
+  border-color: var(--primary);
+  background: #fff0f5;
+  box-shadow: 0 6px 14px rgba(255, 71, 126, 0.25);
+  transform: scale(1.05);
+}
+
+.garage-option-card .icon {
+  font-size: 2rem;
+}
+
+.garage-option-card .label {
+  font-size: 0.8rem;
+  font-weight: 800;
+  color: #475569;
+  text-align: center;
+}
+
+.color-swatch {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  border: 4px solid #fff;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+  cursor: pointer;
+  transition: transform 0.15s ease;
+}
+
+.color-swatch:hover {
+  transform: scale(1.15);
+}
+
+.color-swatch.selected {
+  transform: scale(1.25);
+  outline: 4px solid var(--primary);
+}
+
+/* Sticker Book UI */
+.stickers-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+  gap: 16px;
+}
+
+.sticker-item {
+  background: #fdfdfd;
+  border: 3px solid #e5e7eb;
+  border-radius: 24px;
+  padding: 16px 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 8px;
+  position: relative;
+  transition: transform 0.2s ease;
+}
+
+.sticker-item.unlocked {
+  background: linear-gradient(180deg, #fffbeb 0%, #fef3c7 100%);
+  border-color: #f59e0b;
+  box-shadow: 0 6px 16px rgba(245, 158, 11, 0.2);
+}
+
+.sticker-item.unlocked:hover {
+  transform: translateY(-4px) rotate(2deg);
+}
+
+.sticker-item.locked {
+  opacity: 0.45;
+  filter: grayscale(80%);
+}
+
+.sticker-badge {
+  font-size: 2.8rem;
+  filter: drop-shadow(0 4px 6px rgba(0,0,0,0.15));
+}
+
+.sticker-name {
+  font-size: 0.9rem;
+  font-weight: 900;
+  color: #1f2937;
+}
+
+.sticker-desc {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: #6b7280;
+}
+
+/* Celebration Confetti Overlay Canvas */
+#confetti-canvas {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 100;
+}
+
+/* Keyboard hint in desktop bottom right */
+.desktop-controls-hint {
+  position: absolute;
+  bottom: 24px;
+  right: 24px;
+  background: var(--bg-hud);
+  backdrop-filter: blur(8px);
+  border: 3px solid #fff;
+  border-radius: 20px;
+  padding: 8px 16px;
+  font-size: 0.85rem;
+  font-weight: 800;
+  color: #4b5563;
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  box-shadow: var(--shadow-sm);
+  z-index: 10;
+}
+
+.key-badge {
+  background: #f3f4f6;
+  border: 2px solid #d1d5db;
+  border-radius: 8px;
+  padding: 2px 6px;
+  font-weight: 900;
+  color: #1f2937;
+  font-size: 0.8rem;
+  box-shadow: 0 2px 0 rgba(0,0,0,0.1);
+}
+
+@media (max-width: 900px) {
+  .desktop-controls-hint {
+    display: none;
+  }
+  .hud-top {
+    top: 10px;
+    left: 10px;
+    right: 10px;
+  }
+  .quest-banner {
+    max-width: 260px;
+    padding: 6px 12px;
+  }
+  .quest-desc {
+    font-size: 0.85rem;
+  }
+  .quest-icon-bubble {
+    width: 36px;
+    height: 36px;
+    font-size: 1.2rem;
+  }
+  .hud-pill {
+    padding: 6px 12px;
+    font-size: 0.95rem;
+  }
+}
+
+/* ==========================================================================
+   Keyframes & Animations
+   ========================================================================== */
+
+@keyframes bouncePop {
+  0% { transform: scale(1); }
+  40% { transform: scale(1.22); }
+  100% { transform: scale(1); }
+}
+
+@keyframes pulseWobble {
+  0%, 100% { transform: rotate(0deg) scale(1); }
+  25% { transform: rotate(-8deg) scale(1.08); }
+  75% { transform: rotate(8deg) scale(1.08); }
+}
